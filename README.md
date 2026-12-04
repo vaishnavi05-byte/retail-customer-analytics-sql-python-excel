@@ -1,6 +1,6 @@
 # Retail Customer Analytics
 
-**[Interactive browser dashboard](docs/browser-dashboard.md)** · Filters, drill-down tables and CSV exports
+**[Open the interactive dashboard](https://retail-customer-studio.vercel.app/)** · Public browser demo · No sign-in required
 
 **SQL / SQLite · Python / pandas · Excel**
 

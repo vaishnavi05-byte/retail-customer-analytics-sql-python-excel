@@ -1,6 +1,6 @@
 # Interactive browser dashboard
 
-Vercel-ready browser edition; production URL is added after the first deployment.
+**[Open Retail Customers](https://retail-customer-studio.vercel.app/)**
 
 The browser edition is a public historical-snapshot dashboard. It runs entirely in the visitor's browser and needs no account, Power BI installation or Excel license. The native report remains available for download.
 

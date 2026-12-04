@@ -58,11 +58,11 @@
   "otherProjects": [
     {
       "name": "Margin Atlas",
-      "url": "https://github.com/vaishnavi05-byte/margin-atlas-mysql"
+      "url": "https://margin-atlas-mysql.vercel.app/"
     },
     {
       "name": "Olist Operations",
-      "url": "https://github.com/vaishnavi05-byte/ecommerce-sales-analysis"
+      "url": "https://olist-operations-studio.vercel.app/"
     }
   ]
 }
