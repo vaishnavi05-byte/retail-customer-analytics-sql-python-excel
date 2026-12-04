@@ -1,7 +1,6 @@
 * text=auto
-*.sql text eol=lf
 # Include the actual SQL source in GitHub statistics as well as highlighting it.
-*.sql linguist-language=SQL linguist-detectable=true
+*.sql text eol=lf linguist-language=SQL linguist-detectable
 *.py text eol=lf
 *.mjs text eol=lf
 *.md text eol=lf
