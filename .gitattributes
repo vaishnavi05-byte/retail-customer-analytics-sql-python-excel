@@ -8,3 +8,6 @@
 notebooks/retail_analysis.ipynb linguist-generated=true
 *.xlsx binary
 *.png binary
+
+# Browser data is a generated analytical export; dashboard code remains counted.
+web/data.json linguist-generated=true

@@ -1,0 +1,68 @@
+{
+  "kind": "retail",
+  "title": "Retail Customers",
+  "tagline": "Customer & credit analysis",
+  "accent": "#76b0ed",
+  "accentDark": "#2864a5",
+  "unit": "GBP",
+  "sourceLabel": "Public UCI retail data",
+  "source": "UCI Online Retail \u00b7 twelve complete reporting months",
+  "period": "December 2010 \u2013 November 2011",
+  "rowLabel": "month-country records",
+  "native": "Excel",
+  "views": [
+    {
+      "id": "overview",
+      "title": "Retail overview",
+      "description": "Explore net merchandise sales, credit notes and country contribution."
+    },
+    {
+      "id": "customers",
+      "title": "Customer explorer",
+      "description": "Investigate RFM segments and individual customer purchase history."
+    },
+    {
+      "id": "cohorts",
+      "title": "Cohort retention",
+      "description": "Follow observed monthly customer activity from the acquisition month."
+    },
+    {
+      "id": "method",
+      "title": "About the analysis",
+      "description": "Metric definitions, source evidence and downloadable reports."
+    }
+  ],
+  "methodology": "Python classifies original UCI invoice lines and normalizes money using decimal rounding. SQLite views define the reporting window and aggregate invoices before customer joins. SQL produces the country-month, RFM and cohort exports used by the Excel workbook and this browser edition.",
+  "scope": "December 2010\u2013November 2011. The partial final source month is excluded. Overview filters scope country-month sales; customer and cohort views intentionally use global known customers. No names or contact information are included.",
+  "definitions": [
+    [
+      "Net merchandise sales",
+      "Positive valid merchandise sales less credit-note value in the reporting window. Currency: GBP."
+    ],
+    [
+      "Credit-value ratio",
+      "Credit-note value divided by positive sales. Credits are not matched to their original purchases, so this is not a physical-return probability."
+    ],
+    [
+      "RFM segments",
+      "SQL ranks recency, invoice frequency and positive monetary value as of 1 December 2011. Descriptive historical segments, not a predictive model."
+    ],
+    [
+      "Monthly cohort retention",
+      "Known customers purchasing in a given month divided by the size of their first-purchase cohort. Unobserved future months display a dash."
+    ]
+  ],
+  "repo": "https://github.com/vaishnavi05-byte/retail-customer-analytics-sql-python-excel",
+  "branch": "main",
+  "download": "https://github.com/vaishnavi05-byte/retail-customer-analytics-sql-python-excel/raw/refs/heads/main/excel/Retail_Customer_Analytics.xlsx",
+  "otherProjects": [
+    {
+      "name": "Margin Atlas",
+      "url": "https://github.com/vaishnavi05-byte/margin-atlas-mysql"
+    },
+    {
+      "name": "Olist Operations",
+      "url": "https://github.com/vaishnavi05-byte/ecommerce-sales-analysis"
+    }
+  ]
+}
