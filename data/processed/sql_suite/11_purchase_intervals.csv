@@ -1,0 +1,6 @@
+interval_band,observed_intervals,customers_with_interval,first_repeat_intervals,min_gap_days,max_gap_days,mean_gap_days,interval_share,median_observed_gap_days,single_invoice_customers
+01. 1-7 days,1960,562,219,1,7,4.17,0.167808,28.0,1551
+02. 8-30 days,4159,1273,554,8,30,17.92,0.356079,28.0,1551
+03. 31-60 days,2737,1401,621,31,60,43.39,0.234332,28.0,1551
+04. 61-90 days,1161,905,368,61,90,73.54,0.099401,28.0,1551
+05. Over 90 days,1663,1444,921,91,364,150.87,0.14238,28.0,1551

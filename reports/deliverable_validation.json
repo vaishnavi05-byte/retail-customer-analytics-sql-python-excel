@@ -1,0 +1,11 @@
+{
+  "saved_xlsx_values_match_sql": true,
+  "saved_xlsx_formula_errors": 0,
+  "native_chart_and_control_export": true,
+  "executed_notebook_cells": 8,
+  "business_rule_tests": 13,
+  "sql_reports_executed": 15,
+  "source_data_contracts": 26,
+  "sql_fixture_assertions": 28,
+  "native_desktop_excel_test": false
+}

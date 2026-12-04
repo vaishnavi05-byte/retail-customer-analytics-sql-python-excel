@@ -1,0 +1,8 @@
+{
+  "tests_run": 13,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "successful": true,
+  "scope": "Business-rule fixtures and actual full-dataset SQL reconciliation"
+}

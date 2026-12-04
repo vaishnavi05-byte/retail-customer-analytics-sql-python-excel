@@ -1,0 +1,17 @@
+{
+  "engine": "artifact-tool",
+  "all_country_reconciliation": true,
+  "country_selector_test": true,
+  "zero_denominator_test": true,
+  "next_input_row_test": true,
+  "customer_missing_key_test": true,
+  "sheets_rendered": [
+    "Overview",
+    "Monthly",
+    "Customers",
+    "Cohorts",
+    "Inputs"
+  ],
+  "native_excel_application_test": false,
+  "limitations": "Native Excel desktop interaction was not tested. No PivotTables or slicers are claimed."
+}

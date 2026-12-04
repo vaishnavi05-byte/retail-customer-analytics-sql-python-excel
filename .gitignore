@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+data/raw/*
+!data/raw/README.md
+data/processed/*.sqlite*
+data/processed/eligible_lines.csv*
+data/processed/classified_lines.csv*
+.DS_Store
+.env*
+excel/.build/

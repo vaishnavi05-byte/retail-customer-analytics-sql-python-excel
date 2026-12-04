@@ -1,0 +1,83 @@
+{
+  "successful": true,
+  "queries": [
+    {
+      "query": "10_country_scorecard.sql",
+      "rows": 38,
+      "executed": true
+    },
+    {
+      "query": "11_purchase_intervals.sql",
+      "rows": 5,
+      "executed": true
+    },
+    {
+      "query": "12_daily_sales_review.sql",
+      "rows": 365,
+      "executed": true
+    },
+    {
+      "query": "13_basket_affinity.sql",
+      "rows": 100,
+      "executed": true
+    },
+    {
+      "query": "14_country_sales_bridge.sql",
+      "rows": 38,
+      "executed": true
+    },
+    {
+      "query": "15_weekday_hour_patterns.sql",
+      "rows": 31,
+      "executed": true
+    },
+    {
+      "query": "16_cohort_revenue_retention.sql",
+      "rows": 78,
+      "executed": true
+    },
+    {
+      "query": "17_complete_repeat_windows.sql",
+      "rows": 3,
+      "executed": true
+    },
+    {
+      "query": "18_monthly_customer_sales_mix.sql",
+      "rows": 45,
+      "executed": true
+    },
+    {
+      "query": "19_source_quality_profile.sql",
+      "rows": 13,
+      "executed": true
+    },
+    {
+      "query": "20_customer_credit_exposure.sql",
+      "rows": 4321,
+      "executed": true
+    },
+    {
+      "query": "21_customer_month_transitions.sql",
+      "rows": 33,
+      "executed": true
+    },
+    {
+      "query": "22_data_contracts.sql",
+      "rows": 26,
+      "executed": true
+    },
+    {
+      "query": "23_sql_rule_fixtures.sql",
+      "rows": 0,
+      "executed": true
+    },
+    {
+      "query": "24_concentration_and_inequality.sql",
+      "rows": 1,
+      "executed": true
+    }
+  ],
+  "data_contracts": 26,
+  "sql_fixture_assertions": 28,
+  "cross_query_reconciliations": true
+}

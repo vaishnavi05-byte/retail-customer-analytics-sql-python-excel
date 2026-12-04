@@ -1,0 +1,34 @@
+month,transition_group,customers,sale_invoices,sales_pence,active_customer_share,identified_sales_share,positive_sales_per_customer_pence,mean_months_since_previous_activity
+2010-12,First observed active month,884,1394,56749072,1.0,1.0,64195.78,
+2011-01,Active in consecutive months,323,515,27415284,0.437077,0.486064,84877.04,1.0
+2011-01,First observed active month,416,468,28987380,0.562923,0.513936,69681.2,
+2011-02,Active after at least one inactive month,117,136,7471347,0.154557,0.168522,63857.67,2.0
+2011-02,Active in consecutive months,260,436,21094102,0.343461,0.475793,81131.16,1.0
+2011-02,First observed active month,380,420,15769153,0.501982,0.355685,41497.77,
+2011-03,Active after at least one inactive month,231,289,11820549,0.23741,0.202212,51171.21,2.37
+2011-03,Active in consecutive months,290,525,26914024,0.298047,0.460413,92806.98,1.0
+2011-03,First observed active month,452,498,19721712,0.464543,0.337375,43632.11,
+2011-04,Active after at least one inactive month,252,294,12482556,0.295428,0.274181,49533.95,2.77
+2011-04,Active in consecutive months,301,508,21028276,0.352872,0.461889,69861.38,1.0
+2011-04,First observed active month,300,337,12015859,0.3517,0.26393,40052.86,
+2011-05,Active after at least one inactive month,404,512,20168535,0.383302,0.305361,49922.12,2.75
+2011-05,Active in consecutive months,366,710,33985417,0.347249,0.514555,92856.33,1.0
+2011-05,First observed active month,284,322,11894238,0.26945,0.180084,41881.12,
+2011-06,Active after at least one inactive month,338,393,14380653,0.341414,0.219742,42546.31,3.18
+2011-06,Active in consecutive months,410,728,37670985,0.414141,0.575628,91880.45,1.0
+2011-06,First observed active month,242,269,13391618,0.244444,0.204629,55337.26,
+2011-07,Active after at least one inactive month,394,485,20083556,0.41649,0.33883,50973.49,3.18
+2011-07,Active in consecutive months,365,625,31934821,0.385835,0.538773,87492.66,1.0
+2011-07,First observed active month,187,211,7254813,0.197674,0.122396,38795.79,
+2011-08,Active after at least one inactive month,378,451,20965783,0.405145,0.329233,55465.03,3.26
+2011-08,Active in consecutive months,386,634,34852743,0.413719,0.547304,90292.08,1.0
+2011-08,First observed active month,169,182,7862198,0.181136,0.123463,46521.88,
+2011-09,Active after at least one inactive month,537,641,26730795,0.426529,0.284098,49778.02,3.73
+2011-09,Active in consecutive months,423,764,52151328,0.335981,0.55427,123289.19,1.0
+2011-09,First observed active month,299,334,15207958,0.23749,0.161632,50862.74,
+2011-10,Active after at least one inactive month,517,635,31067593,0.379868,0.308933,60092.06,3.94
+2011-10,Active in consecutive months,487,850,53161402,0.357825,0.528631,109160.99,1.0
+2011-10,First observed active month,357,418,16335295,0.262307,0.162436,45757.13,
+2011-11,Active after at least one inactive month,721,984,37936208,0.434337,0.332149,52616.1,3.95
+2011-11,Active in consecutive months,616,1263,62772736,0.371084,0.549604,101903.79,1.0
+2011-11,First observed active month,323,395,13505633,0.194578,0.118248,41813.11,

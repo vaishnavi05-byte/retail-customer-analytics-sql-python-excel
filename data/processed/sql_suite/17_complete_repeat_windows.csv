@@ -1,0 +1,4 @@
+days,observed_customers,eligible_customers,excluded_incomplete_customers,repeat_customers,latest_eligible_first_date,censored_customers_already_repeated,eligible_repeat_rate,common_90d_eligible_customers,common_population_repeats,common_population_repeat_rate
+30,4293,3970,323,737,2011-10-31,36,0.185642,3321,615,0.185185
+60,4293,3613,680,1260,2011-09-30,134,0.348741,3321,1147,0.345378
+90,4293,3321,972,1496,2011-09-01,266,0.450467,3321,1496,0.450467

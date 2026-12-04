@@ -1,0 +1,9 @@
+* text=auto
+*.sql text eol=lf
+*.py text eol=lf
+*.mjs text eol=lf
+*.md text eol=lf
+# This report is produced by scripts/build_notebook.py; source remains visible.
+notebooks/retail_analysis.ipynb linguist-generated=true
+*.xlsx binary
+*.png binary

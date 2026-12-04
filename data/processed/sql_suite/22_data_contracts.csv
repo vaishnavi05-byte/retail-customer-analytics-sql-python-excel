@@ -1,0 +1,27 @@
+check_name,violations,expectation
+anonymous_sales_preserved,0,Anonymous positive sales remain in reporting totals
+credit_event_sign,0,"Credits have negative quantity, positive price and C invoice"
+credit_magnitude_preserved,0,Credit magnitudes equal the negative source credit sum
+customer_first_last_order,0,First purchase is not after last purchase
+customer_frequency_positive,0,Every included customer has at least one sale invoice
+customer_monetary_nonnegative,0,Positive-sale customer spend is nonnegative
+customer_null_key,0,Unknown IDs never become synthetic customers
+customer_population_extra_keys,0,No customer outside the direct positive-sale population
+customer_recency_nonnegative,0,Last purchase precedes the snapshot
+customer_value_reconciliation,0,"Customer frequency, dates and spend equal direct source aggregation"
+eligible_period_cutoff,0,No reporting event crosses the fixed bounds
+invoice_country_consistency,0,One recorded country per invoice
+invoice_customer_consistency,0,One customer key including NULL per invoice
+invoice_month_consistency,0,One reporting month per invoice
+invoice_signed_money_reconciliation,0,Each invoice equals direct source-line sum
+reporting_month_coverage,0,Exactly twelve full months
+sale_event_sign,0,Sales have positive quantity and price and non-C invoice
+source_classification_domain,0,All rows have one recognized classification
+source_datetime_parse,0,SQLite can parse all source timestamps
+source_duplicate_flag_domain,0,Duplicate flag is 0 or 1
+source_expected_row_count,0,Original UCI workbook has 541909 rows
+source_money_integer,0,Prepared money uses integer pence
+source_quantity_integer,0,Source quantities are integers
+source_required_country,0,Recorded country is present
+source_required_invoice,0,Invoice identifier is present
+source_required_stock_code,0,Stock code is present
