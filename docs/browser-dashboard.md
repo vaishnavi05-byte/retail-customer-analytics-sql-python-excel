@@ -17,7 +17,7 @@ python scripts/build_web_data.py
 python -m http.server 8010 --directory web
 ```
 
-Open http://localhost:8010. The exporter reads the existing analytical CSV files, verifies full-population totals, preserves monetary inputs as integer minor units and records the input SHA-256 in `web/data.json`.
+Open http://localhost:8010. The exporter reads the existing analytical CSV files, verifies full-population totals, preserves monetary inputs as integer minor units and records the input SHA-256 with canonical LF newlines in `web/data.json`.
 
 Deploy on Vercel by importing this repository, selecting the `main` production branch, choosing **Other** as the framework preset, and leaving the repository root as the root directory. The tracked `vercel.json` serves only `web/` and skips installation and building. No environment variables or database are required.
 

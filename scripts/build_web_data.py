@@ -83,7 +83,7 @@ def build():
         assert all(r['active_customers'] <= r['cohort_size'] for r in cohorts)
         payload.update(customers=pack(customers), cohorts=pack(cohorts))
     payload['orders'] = pack(rows)
-    payload['provenance'] = {'source': path, 'source_sha256': hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),
+    payload['provenance'] = {'source': path, 'source_sha256': hashlib.sha256((ROOT/path).read_bytes().replace(b'\r\n', b'\n')).hexdigest(),
                              'grain': 'month-country' if kind=='retail' else 'order',
                              'financial_unit': 'integer minor units', 'snapshot': config['period']}
     WEB.mkdir(exist_ok=True)
