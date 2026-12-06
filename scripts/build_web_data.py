@@ -82,6 +82,23 @@ def build():
         assert len(customers) == 4293
         assert all(r['active_customers'] <= r['cohort_size'] for r in cohorts)
         payload.update(customers=pack(customers), cohorts=pack(cohorts))
+        repeat = [dict(month=r['first_purchase_month'], eligible=int(r['eligible_customers']),
+                       repeat=int(r['repeat_customers']))
+                  for r in csv_rows('data/processed/repeat_90_days.csv')]
+        count = {key: sum(r[key] for r in repeat) for key in ('eligible', 'repeat')}
+        source = csv_rows('data/processed/customer_concentration.csv')[0]
+        concentration = {k: int(source[k]) for k in
+                         ('customers', 'top_decile_customers', 'top_decile_sales_pence', 'identified_sales_pence')}
+        assert count == {'eligible': 3321, 'repeat': 1496}
+        assert concentration['customers'] == len(customers)
+        assert concentration['identified_sales_pence'] == sum(r['sales'] for r in customers)
+        assert sum(r['segment'] == 'High value inactive' for r in customers) == 108
+        analysis = dict(repeat90=count, cohort90=repeat, concentration=concentration)
+        model = ROOT / 'reports/repeat_purchase_model.json'
+        if model.exists():
+            analysis['repeatModel'] = json.loads(model.read_text(encoding='utf-8'))
+        (WEB / 'analysis-data.json').write_text(
+            json.dumps(analysis, separators=(',', ':')) + '\n', encoding='utf-8')
     payload['orders'] = pack(rows)
     payload['provenance'] = {'source': path, 'source_sha256': hashlib.sha256((ROOT/path).read_bytes().replace(b'\r\n', b'\n')).hexdigest(),
                              'grain': 'month-country' if kind=='retail' else 'order',

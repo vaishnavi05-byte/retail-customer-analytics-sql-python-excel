@@ -17,6 +17,21 @@
       "description": "Explore net merchandise sales, credit notes and country contribution."
     },
     {
+      "id": "sales-rca",
+      "title": "Sales Growth RCA",
+      "description": "Compare complete periods and explain a change in net merchandise sales."
+    },
+    {
+      "id": "priorities",
+      "title": "Customer priorities",
+      "description": "Review concentration, repeat purchasing and candidates for investigation."
+    },
+    {
+      "id": "repeat-model",
+      "title": "Repeat purchase intelligence",
+      "description": "Review chronological holdout evidence for a lightweight purchase propensity model."
+    },
+    {
       "id": "customers",
       "title": "Customer explorer",
       "description": "Investigate RFM segments and individual customer purchase history."
@@ -24,7 +39,7 @@
     {
       "id": "cohorts",
       "title": "Cohort retention",
-      "description": "Follow observed monthly customer activity from the acquisition month."
+      "description": "Follow observed monthly customer activity from the first observed purchase month."
     },
     {
       "id": "method",

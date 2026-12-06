@@ -13,15 +13,18 @@ const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name] 
 function group(rows,key) { const m = new Map(); rows.forEach(r => {if(!m.has(r[key])) m.set(r[key],[]); m.get(r[key]).push(r)}); return [...m]; }
 function selectField(key,label,values) {return `<label>${label}<select data-filter="${key}" aria-label="${label}"><option value="">All ${({Category:'categories',Country:'countries'}[label] || label.toLowerCase()+'s')}</option>${values.map(v=>`<option value="${esc(v)}" ${selection[key]===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`}
 function setFilters() {
-  const active = config.kind !== 'retail' || current === 'overview';
+  const active = config.kind !== 'retail' || ['overview','sales-rca'].includes(current);
   $('#filters').hidden = !active;
   if(!active) {$('#scope').textContent='Global customer view · December 2010 – November 2011'; return;}
-  const fields = config.kind === 'margin' ? [['month','Month'],['category','Category'],['channel','Channel'],['region','Region']] : config.kind === 'olist' ? [['year','Year'],['month','Month'],['region','State']] : [['month','Month'],['region','Country']];
+  const fields = ['sales-rca','delivery-rca'].includes(current) ? [['region',config.kind === 'retail' ? 'Country' : 'State']] : config.kind === 'margin' ? [['month','Month'],['category','Category'],['channel','Channel'],['region','Region']] : config.kind === 'olist' ? [['year','Year'],['month','Month'],['region','State']] : [['month','Month'],['region','Country']];
   $('#filter-fields').innerHTML = fields.map(([k,label])=>selectField(k,label,[...new Set(orders.map(r=>r[k]))].sort())).join('');
   $('#filter-fields').querySelectorAll('select').forEach(el => el.addEventListener('change',()=>{selection[el.dataset.filter]=el.value;tablePage=0;renderContent();syncURL();}));
 }
-function filtered() { return orders.filter(r=>Object.entries(selection).every(([k,v])=>!v || r[k]===v)); }
-function syncURL() {const p = new URLSearchParams({view:current}); Object.entries(selection).filter(([,v])=>v).forEach(([k,v])=>p.set(k,v)); history.replaceState(null,'',`${location.pathname}?${p}`)}
+function filtered() {
+  const scope = ['sales-rca','delivery-rca'].includes(current) ? {region:selection.region} : selection;
+  return orders.filter(r=>Object.entries(scope).every(([k,v])=>!v || r[k]===v));
+}
+function syncURL() {const p = new URLSearchParams({view:current}); Object.entries(selection).filter(([,v])=>v).forEach(([k,v])=>p.set(k,v)); decisionState.write(p,current); history.replaceState(null,'',`${location.pathname}?${p}`)}
 function navigate(view, updateURL=true) {
   current = config.views.some(v=>v.id===view) ? view : 'overview'; tablePage=0; tableState={};
   document.querySelectorAll('[data-view]').forEach(el=>{el.classList.toggle('active',el.dataset.view===current);el.setAttribute('aria-current',el.dataset.view===current?'page':'false')});
@@ -31,13 +34,13 @@ function navigate(view, updateURL=true) {
 function panel(title,sub,body,extra='') { return `<section class="panel ${extra}"><div class="panel-heading"><h2>${title}</h2><p>${sub}</p></div>${body}</section>`; }
 function kpis(items) {return `<dl class="kpis">${items.map(([label,value,note,type])=>`<div class="${type || ''}"><dt>${label}</dt><dd>${value}</dd><span>${note}</span></div>`).join('')}</dl>`;}
 function note(title,text,type='') {return `<aside class="insight ${type}"><strong>${title}</strong><p>${text}</p></aside>`;}
-function lineChart(entries,formatter=compactMoney) {
+function lineChart(entries,formatter=compactMoney,xLabel='Month',description='Monthly trend') {
   if(!entries.length)return '<p class="empty">No data in this selection. Reset filters to start again.</p>';
   const W=760,H=260,L=72,R=24,T=24,B=46, values=entries.map(e=>e[1]), max=Math.max(...values,1), min=Math.min(...values,0), range=max-min || 1;
   const x=i=>L+i*(W-L-R)/Math.max(entries.length-1,1),y=v=>T+(max-v)/range*(H-T-B);
   const ticks=Array.from({length:4},(_,i)=>min+range*i/3);
   const labels=entries.map((e,i)=>i===0||i===entries.length-1||i%Math.max(1,Math.ceil(entries.length/5))===0 ? `<text x="${x(i)}" y="${H-14}" text-anchor="middle">${esc(e[0])}</text>`:'').join('');
-  return `<div class="chart-wrap"><svg class="line-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly trend. Expand View chart data below for exact values.">${ticks.map(v=>`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}"/><text x="${L-12}" y="${y(v)+4}" text-anchor="end">${esc(formatter(v))}</text>`).join('')}<path class="trend-line" d="${entries.map((e,i)=>`${i?'L':'M'}${x(i)},${y(e[1])}`).join(' ')}"/>${entries.map((e,i)=>`<circle cx="${x(i)}" cy="${y(e[1])}" r="4"><title>${esc(e[0])}: ${esc(formatter(e[1]))}</title></circle>`).join('')}${labels}</svg></div><details class="chart-data"><summary>View chart data</summary><table><thead><tr><th scope="col">Month</th><th scope="col">Value</th></tr></thead><tbody>${entries.map(([m,v])=>`<tr><td>${esc(m)}</td><td class="numeric">${esc(formatter===compactMoney?money(v):formatter(v))}</td></tr>`).join('')}</tbody></table></details>`;
+  return `<div class="chart-wrap"><svg class="line-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(description)}. Expand View chart data below for exact values.">${ticks.map(v=>`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}"/><text x="${L-12}" y="${y(v)+4}" text-anchor="end">${esc(formatter(v))}</text>`).join('')}<path class="trend-line" d="${entries.map((e,i)=>`${i?'L':'M'}${x(i)},${y(e[1])}`).join(' ')}"/>${entries.map((e,i)=>`<circle cx="${x(i)}" cy="${y(e[1])}" r="4"><title>${esc(e[0])}: ${esc(formatter(e[1]))}</title></circle>`).join('')}${labels}</svg></div><details class="chart-data"><summary>View chart data</summary><table><thead><tr><th scope="col">${esc(xLabel)}</th><th scope="col">Value</th></tr></thead><tbody>${entries.map(([m,v])=>`<tr><td>${esc(m)}</td><td class="numeric">${esc(formatter===compactMoney?money(v):formatter(v))}</td></tr>`).join('')}</tbody></table></details>`;
 }
 function bars(entries,formatter=compactMoney,filterKey='',limit=8) {
   const sorted=entries.sort((a,b)=>b[1]-a[1]).slice(0,limit), max=Math.max(...sorted.map(e=>Math.abs(e[1])),1);
@@ -51,7 +54,7 @@ function dataTable(rows, columns, title, subtitle, defaultSort='') {
 }
 function getTableRows() {
   let rows=tableRows.filter(r=>!tableState.search || Object.values(r).join(' ').toLowerCase().includes(tableState.search.toLowerCase()));
-  if(tableState.sort) rows.sort((a,b)=>{const av=a[tableState.sort],bv=b[tableState.sort];return (typeof av==='number'?av-bv:String(av).localeCompare(String(bv)))*(tableState.desc?-1:1)});
+  if(tableState.sort) rows.sort((a,b)=>{const av=a[tableState.sort],bv=b[tableState.sort];if(av==null||bv==null)return (av==null)-(bv==null);return (typeof av==='number'?av-bv:String(av).localeCompare(String(bv)))*(tableState.desc?-1:1)});
   return rows;
 }
 function paintTable() {
@@ -126,8 +129,8 @@ function retail(rows) {
   }
   if(current==='cohorts') {
     const cohorts=unpack(data.cohorts),groups=group(cohorts,'cohort_month');
-    const heat=`<div class="table-scroll"><table class="heatmap"><caption>Share of each acquisition cohort active in each month after its first purchase</caption><thead><tr><th scope="col">First purchase</th><th scope="col">Customers</th>${Array.from({length:12},(_,i)=>`<th scope="col">M${i}</th>`).join('')}</tr></thead><tbody>${groups.map(([m,r])=>`<tr><th scope="row">${esc(m)}</th><td>${fmt(r[0].cohort_size)}</td>${Array.from({length:12},(_,i)=>{const cell=r.find(x=>x.month_age===i);return cell?`<td style="--retention:${cell.retention}"><span>${fmt(cell.retention*100,0)}%</span></td>`:'<td class="unobserved">—</td>'}).join('')}</tr>`).join('')}</tbody></table></div>`;
-    return note('Retention, with observation windows intact','M0 is the acquisition month. A dash means the cohort has not reached that month inside the reporting window. Later activity is observed purchase activity, not cumulative retention.')+panel('Monthly cohort retention','Global known customers · December 2010–November 2011',heat)+dataTable(cohorts,[{key:'cohort_month',title:'Cohort'},{key:'activity_month',title:'Activity month'},nc('month_age','Month age'),nc('cohort_size','Cohort size'),nc('active_customers','Active customers'),{key:'retention',title:'Retention',format:v=>fmt(v*100,2)+'%',numeric:true}],'Cohort evidence','Each record preserves the cohort denominator. Export the full matrix for further analysis.','cohort_month');
+    const heat=`<div class="table-scroll"><table class="heatmap"><caption>Share of each first observed purchase cohort active in each month after its first purchase</caption><thead><tr><th scope="col">First purchase</th><th scope="col">Customers</th>${Array.from({length:12},(_,i)=>`<th scope="col">M${i}</th>`).join('')}</tr></thead><tbody>${groups.map(([m,r])=>`<tr><th scope="row">${esc(m)}</th><td>${fmt(r[0].cohort_size)}</td>${Array.from({length:12},(_,i)=>{const cell=r.find(x=>x.month_age===i);return cell?`<td style="--retention:${cell.retention}"><span>${fmt(cell.retention*100,0)}%</span></td>`:'<td class="unobserved">—</td>'}).join('')}</tr>`).join('')}</tbody></table></div>`;
+    return note('Retention, with observation windows intact','M0 is the first observed purchase month. A dash means the cohort has not reached that month inside the reporting window. Later activity is observed purchase activity, not cumulative retention.')+panel('Monthly cohort retention','Global known customers · December 2010–November 2011',heat)+dataTable(cohorts,[{key:'cohort_month',title:'Cohort'},{key:'activity_month',title:'Activity month'},nc('month_age','Month age'),nc('cohort_size','Cohort size'),nc('active_customers','Active customers'),{key:'retention',title:'Retention',format:v=>fmt(v*100,2)+'%',numeric:true}],'Cohort evidence','Each record preserves the cohort denominator. Export the full matrix for further analysis.','cohort_month');
   }
   return '';
 }
@@ -137,12 +140,14 @@ function methodology() {
 function renderContent() {
   tableRows=[];const rows=filtered();
   $('#scope').textContent=Object.values(selection).filter(Boolean).join(' · ') || config.period;
+  if(['sales-rca','delivery-rca'].includes(current)) $('#scope').textContent=selection.region || config.period;
   if(current==='method') $('#scope').textContent='Metric definitions and source documentation';
-  $('#content').innerHTML=current==='method'?methodology():config.kind==='margin'?margin(rows):config.kind==='olist'?olist(rows):retail(rows);
-  if(config.kind==='retail'&&['customers','cohorts'].includes(current))$('#scope').textContent='Global customer view · December 2010 – November 2011';
+  $('#content').innerHTML=current==='method'?methodology():decisionView(current,rows) ?? (config.kind==='margin'?margin(rows):config.kind==='olist'?olist(rows):retail(rows));
+  if(config.kind==='retail'&&['customers','cohorts','priorities','repeat-model'].includes(current))$('#scope').textContent='Global customer view · December 2010 – November 2011';
   document.querySelectorAll('[data-bar]').forEach(b=>b.onclick=()=>{selection[b.dataset.key]=b.dataset.bar;tablePage=0;setFilters();renderContent();syncURL()});
   bindTable();
-  $('#status').textContent=`${config.kind==='retail'&&current!=='overview'?'Global population':fmt(rows.length)+' '+config.rowLabel} · historical snapshot`;
+  bindDecisionControls();
+  $('#status').textContent=`${config.kind==='retail'&&!['overview','sales-rca'].includes(current)?'Global population':fmt(rows.length)+' '+config.rowLabel} · historical snapshot`;
 }
 async function start() {
   const res=await fetch('config.json');if(!res.ok)throw Error('Project configuration is unavailable.');config=await res.json();
@@ -153,10 +158,17 @@ async function start() {
   $('#navigation').querySelectorAll('button').forEach(b=>b.onclick=()=>navigate(b.dataset.view));
   $('#project-links').innerHTML=config.otherProjects.map(p=>`<a href="${p.url}">${esc(p.name)}${icon('overview')}</a>`).join('');
   $('#source-link').href=config.repo;$('#native-link').href=config.download;$('#native-link').textContent=`Download ${config.native}`;
-  $('#reset').onclick=()=>{selection={};tableState={};tablePage=0;setFilters();renderContent();syncURL()};
+  $('#reset').onclick=()=>{selection={};decisionState.reset(current);tableState={};tablePage=0;setFilters();renderContent();syncURL()};
   $('#share-view').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#share-view').textContent='Link copied';setTimeout(()=>$('#share-view').textContent='Copy view link',1800)}catch{$('#share-view').textContent='Copy this page’s address';}};
   const response=await fetch('data.json');if(!response.ok)throw Error('Dashboard data is unavailable.');data=await response.json();orders=unpack(data.orders);
-  const params=new URLSearchParams(location.search);for(const key of ['month','year','region','category','channel'])if(params.get(key))selection[key]=params.get(key);
+  if (config.kind !== 'olist') {
+    const extra = await fetch('analysis-data.json');
+    if (!extra.ok) throw Error('Decision analysis data is unavailable.');
+    loadDecisionData(await extra.json());
+  }
+  const params=new URLSearchParams(location.search);
+  decisionState.read(params);
+  for(const key of ['month','year','region','category','channel'])if(params.get(key))selection[key]=params.get(key);
   navigate(params.get('view')||'overview',false);$('#loading').hidden=true;$('#app').hidden=false;
 }
 start().catch(error=>{$('#loading').innerHTML=`<h1>The dashboard could not load</h1><p>${esc(error.message)} Check your connection and reload this page.</p><button class="button" onclick="location.reload()">Reload dashboard</button>`;console.error(error)});

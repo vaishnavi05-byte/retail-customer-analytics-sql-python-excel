@@ -2,6 +2,8 @@
 
 **[Open the interactive dashboard](https://retail-customer-studio.vercel.app/)** · Public browser demo · No sign-in required
 
+[Sales growth, customer priorities and repeat-purchase evidence](docs/decision-views.md)
+
 **SQL / SQLite · Python / pandas · Excel**
 
 Investigate customer value, credit-note exposure and repeat purchasing across **541,909 public retail records**. The project combines **25 SQL scripts**, a reproducible Python pipeline, an executed analysis notebook and a **five-tab Excel workbook** with country selection and customer lookup.

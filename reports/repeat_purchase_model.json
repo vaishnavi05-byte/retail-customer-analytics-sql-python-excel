@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "model": "Logistic regression",
+  "seed": 42,
+  "horizonDays": 90,
+  "threshold": 0.45,
+  "splits": {
+    "train": {
+      "cutoff": "2011-03-01",
+      "end": "2011-05-30",
+      "customers": 1680,
+      "positives": 952
+    },
+    "validation": {
+      "cutoff": "2011-06-01",
+      "end": "2011-08-30",
+      "customers": 2716,
+      "positives": 1337
+    },
+    "test": {
+      "cutoff": "2011-09-01",
+      "end": "2011-11-30",
+      "customers": 3314,
+      "positives": 1859
+    }
+  },
+  "validationAP": {
+    "Logistic regression": 0.7694714020497908,
+    "Random forest": 0.7616736137431992
+  },
+  "prevalence": 0.5609535304767652,
+  "rocAUC": 0.7408306206085746,
+  "averagePrecision": 0.8045771273388687,
+  "ruleAP": 0.7628578157333592,
+  "precision": 0.6728366496992133,
+  "recall": 0.7821409359870898,
+  "brier": 0.2106392790600314,
+  "confusion": [
+    [
+      748,
+      707
+    ],
+    [
+      405,
+      1454
+    ]
+  ],
+  "topDecilePrecision": 0.9518072289156626,
+  "topDecileLift": 1.6967666254042528,
+  "deciles": [
+    {
+      "rank": 1,
+      "customers": 332,
+      "observed": 0.9518072289156626,
+      "meanScore": 0.9833242807462079,
+      "lift": 1.6967666254042528
+    },
+    {
+      "rank": 2,
+      "customers": 331,
+      "observed": 0.8398791540785498,
+      "meanScore": 0.9342907476366246,
+      "lift": 1.4972348125961885
+    },
+    {
+      "rank": 3,
+      "customers": 332,
+      "observed": 0.7379518072289156,
+      "meanScore": 0.8645904986400508,
+      "lift": 1.3155310861520315
+    },
+    {
+      "rank": 4,
+      "customers": 331,
+      "observed": 0.6314199395770392,
+      "meanScore": 0.7826153618141404,
+      "lift": 1.12561897781512
+    },
+    {
+      "rank": 5,
+      "customers": 331,
+      "observed": 0.540785498489426,
+      "meanScore": 0.6832202653218875,
+      "lift": 0.9640468757363948
+    },
+    {
+      "rank": 6,
+      "customers": 332,
+      "observed": 0.4457831325301205,
+      "meanScore": 0.582000289394199,
+      "lift": 0.7946881663285741
+    },
+    {
+      "rank": 7,
+      "customers": 331,
+      "observed": 0.4229607250755287,
+      "meanScore": 0.4557007582137395,
+      "lift": 0.7540031430340517
+    },
+    {
+      "rank": 8,
+      "customers": 332,
+      "observed": 0.3795180722891566,
+      "meanScore": 0.3895177737985147,
+      "lift": 0.676558844306759
+    },
+    {
+      "rank": 9,
+      "customers": 331,
+      "observed": 0.36253776435045315,
+      "meanScore": 0.3426284411522074,
+      "lift": 0.6462884083149014
+    },
+    {
+      "rank": 10,
+      "customers": 331,
+      "observed": 0.29607250755287007,
+      "meanScore": 0.2741355446844487,
+      "lift": 0.5278022001238362
+    }
+  ],
+  "thresholdTradeoff": [
+    {
+      "threshold": 0.2,
+      "predicted": 3298,
+      "precision": 0.5627653123104912,
+      "recall": 0.9983862291554599
+    },
+    {
+      "threshold": 0.35,
+      "predicted": 2764,
+      "precision": 0.6085383502170767,
+      "recall": 0.9047875201721356
+    },
+    {
+      "threshold": 0.45,
+      "predicted": 2161,
+      "precision": 0.6728366496992133,
+      "recall": 0.7821409359870898
+    },
+    {
+      "threshold": 0.5,
+      "predicted": 2014,
+      "precision": 0.6876861966236345,
+      "recall": 0.7450242065626681
+    },
+    {
+      "threshold": 0.65,
+      "predicted": 1617,
+      "precision": 0.743351886209029,
+      "recall": 0.6465841850457235
+    },
+    {
+      "threshold": 0.8,
+      "predicted": 1105,
+      "precision": 0.8244343891402715,
+      "recall": 0.4900484131253362
+    }
+  ]
+}

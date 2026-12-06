@@ -13,6 +13,11 @@ jobs:
       - name: Reconcile browser data with analytical exports
         run: python scripts/build_web_data.py
       - name: Ensure the published snapshot is reproducible
-        run: git diff --exit-code -- web/data.json
+        run: git diff --exit-code -- web/data.json web/analysis-data.json
       - name: Validate browser script syntax
         run: node --check web/app.js
+      - name: Check decision views and calculations
+        run: |
+          node --check web/analysis-core.js
+          node --check web/decision-views.js
+          node tests/analysis_checks.cjs
