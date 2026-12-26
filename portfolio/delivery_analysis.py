@@ -13,6 +13,10 @@ PROMPTS = {
         "How many orders were eligible, late or missing dates?",
         "What was the on-time delivery rate?",
         "What is the overall late rate?",
+        "What was the overall late delivery rate?",
+        "What is the late delivery rate?",
+        "What was the late delivery rate across all orders?",
+        "What is the national late delivery rate?",
         "What percentage of orders were late?",
         "What was the late delivery rate across Brazil?",
         "How many late deliveries were there?",
@@ -32,6 +36,8 @@ PROMPTS = {
         "Which destination had the fewest late deliveries?",
         "Which states have the highest on-time delivery rates?",
         "Which states have the highest late rate?",
+        "Which state had the highest late delivery rate?",
+        "Which state had the most late deliveries?",
         "Rank states by delivery risk",
         "Where are deliveries falling behind?",
         "How many late deliveries exceeded the national benchmark in RJ?",
@@ -50,6 +56,8 @@ PROMPTS = {
         "How late were deliveries in SP?",
         "How did Rio perform?",
         "What is the late rate for RJ?",
+        "What is the late delivery rate in RJ?",
+        "How did deliveries in Rio de Janeiro compare to the national average?",
         "What was São Paulo's late delivery rate?",
         "What proportion of all late deliveries came from Rio de Janeiro?",
         "How does Bahia compare to Brazil?",
@@ -413,6 +421,8 @@ def analyse(goal: str, question: str) -> dict:
         raise ValueError("This analyst uses aggregated delivered orders. Try destination states, purchase periods, delivery stages or sales.")
     if re.search(r"\b(?:\d+(?:\.\d+)?|an?|one|two|three|four|five|six|seven|eight|nine|ten)\s*[- ]?(?:days?|hours?|minutes?)\b",q):
         raise ValueError("Custom delay windows are unavailable. Ask for the late rate or median delivery time.")
+    if re.search(r"\b(?:root causes?|causes? of (?:the )?(?:late|delayed|delivery|shipping|delays)|who (?:caused|is responsible))\b", q):
+        raise ValueError("These data cannot establish causes. Compare delivery stages or ask how order volume and the late rate changed.")
     if re.search(r"\b(?:p(?:[1-4]\d|[5-9][1-9]|[6-8]0)|(?:95|99)th)\b",q):
         raise ValueError("The available duration statistics are mean, median and 90th percentile.")
     states = _parse_states(question)
