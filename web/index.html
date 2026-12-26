@@ -1,3 +1,104 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore Vaishnavi’s data analytics portfolio: interactive filters, verified historical metrics, SQL evidence and downloadable reports."><meta name="theme-color" content="#14263b"><title>Analytics Portfolio</title><link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="style.css"><script src="analysis-core.js" defer></script><script src="decision-views.js" defer></script><script src="app.js" defer></script></head>
-<body><a class="skip-link" href="#content">Skip to dashboard</a><div id="loading" role="status"><h1>Loading the dashboard</h1><p>Preparing the historical data snapshot. No sign-in needed.</p></div><div id="app" class="app-shell" hidden><aside class="sidebar"><div class="brand"><div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 34 34"><path d="M4 27V17h6v10M14 27V10h6v17M24 27V4h6v23M3 31h28"/></svg></div><div><strong id="brand-name"></strong><span id="brand-subtitle"></span></div></div><nav id="navigation" aria-label="Dashboard views"></nav><div class="sidebar-footer"><span class="source-label" id="source-type"></span><p>Explore the evidence.<br>Follow the business question.</p><div class="project-links" id="project-links"></div><div class="author">Vaishnavi · Analytics portfolio</div></div></aside><main><header class="page-header"><div><h1 id="page-title"></h1><p id="page-subtitle"></p></div><div class="header-actions"><button class="button secondary" id="share-view" type="button">Copy view link</button><a class="button" id="native-link" target="_blank" rel="noopener">Download report</a></div></header><div class="workspace"><div class="context-line"><span id="scope"></span><span id="status" role="status"></span></div><section id="filters" class="filters" aria-label="Dashboard filters"><div class="filter-fields" id="filter-fields"></div><button class="button secondary" id="reset" type="button">Reset filters</button></section><div id="content" tabindex="-1"></div><footer class="page-footer"><span>Historical data · Values update with your selection</span><a id="source-link" target="_blank" rel="noopener">SQL, Python & project documentation</a></footer></div></main></div></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore a year of UCI retail sales and customer behaviour with interactive filters, historical evidence and downloadable reports.">
+  <meta name="theme-color" content="#14263b">
+  <title>Retail Customers | Vaishnavi’s Analytics Portfolio</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="concentration.css">
+  <script src="analysis-core.js" defer></script>
+  <script src="decision-views.js" defer></script>
+  <script src="trends.js" defer></script>
+  <script src="analyst.js" defer></script>
+  <script src="concentration.js" defer></script>
+  <script src="app.js" defer></script>
+<script defer src="studio/shell.js" data-project="retail"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to dashboard</a>
+  <div id="loading" role="status">
+    <h1>Loading the dashboard</h1>
+    <p>Preparing the historical data snapshot. No sign-in needed.</p>
+  </div>
+  <div id="app" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 34 34"><path d="M4 27V17h6v10M14 27V10h6v17M24 27V4h6v23M3 31h28"/></svg>
+        <div><strong id="brand-name"></strong><span id="brand-subtitle"></span></div>
+      </div>
+      <nav id="navigation" aria-label="Dashboard views"></nav>
+      <div class="sidebar-footer">
+        <span id="source-type"></span>
+        <div class="project-links" id="project-links"></div>
+        <div class="author">Vaishnavi · Analytics portfolio</div>
+      </div>
+    </aside>
+    <main>
+      <header class="page-header">
+        <div class="page-heading"><h1 id="page-title"></h1><p id="page-subtitle"></p></div>
+        <div class="header-actions">
+          <button class="button secondary" id="share-view" type="button" title="Copy view link" aria-label="Copy view link">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 13 3-3m-5 1-2 2a4.24 4.24 0 0 0 6 6l3-3m-6-8 3-3a4.24 4.24 0 0 1 6 6l-2 2"/></svg>
+            <span>Copy view link</span>
+          </button>
+          <a class="button secondary" id="native-link" target="_blank" rel="noopener" title="Download Excel" aria-label="Download Excel">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+            <span>Download Excel</span>
+          </a>
+          <button class="button" id="ask-analyst" type="button" aria-haspopup="dialog" aria-controls="analyst">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2ZM8 13v-2m4 2V7m4 6V9"/></svg>
+            Ask analyst
+          </button>
+        </div>
+        <span id="copy-status" role="status"></span>
+      </header>
+      <div class="workspace">
+        <div class="toolbar">
+          <section id="filters" class="filters" aria-label="Dashboard filters">
+            <div class="filter-fields" id="filter-fields"></div>
+            <button class="button secondary" id="reset" type="button" aria-label="Reset filters" title="Reset filters">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5v6h6M5 11a8 8 0 1 1 2 7"/></svg>
+              <span>Reset filters</span>
+            </button>
+          </section>
+          <div class="context-line"><span id="scope"></span><span id="status" role="status"></span></div>
+        </div>
+        <div id="content" tabindex="-1"></div>
+        <footer class="page-footer">
+          <span>UCI Online Retail · Historical snapshot</span>
+          <a id="source-link" target="_blank" rel="noopener">SQL, Python &amp; project documentation</a>
+        </footer>
+      </div>
+    </main>
+  </div>
+  <dialog id="analyst" aria-labelledby="analyst-title" aria-describedby="analyst-scope">
+    <header class="analyst-header">
+      <div>
+        <h2 id="analyst-title" tabindex="-1" autofocus>Ask the retail analyst</h2>
+        <p id="analyst-scope">December 2010 – November 2011 · All countries<br>All answers use the full year, regardless of filters.</p>
+      </div>
+      <button class="button secondary" id="close-analyst" type="button" aria-label="Close analyst">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
+      </button>
+    </header>
+    <div class="analyst-body">
+      <p id="analyst-status" role="status"></p>
+      <form id="question-form" hidden>
+        <label for="question">Ask about sales, products or customers</label>
+        <textarea id="question" rows="2" maxlength="400" placeholder="Which month had the highest net sales?" required></textarea>
+        <div class="question-actions">
+          <span id="analyst-engine"></span>
+          <button class="text-button" id="clear-analyst" type="button" hidden>New question</button>
+          <button class="button" type="submit">Analyse</button>
+        </div>
+      </form>
+      <p id="analyst-error" role="alert"></p>
+      <div id="analyst-result" tabindex="-1"></div>
+      <div id="analyst-suggestions"></div>
+    </div>
+  </dialog>
+</body>
+</html>

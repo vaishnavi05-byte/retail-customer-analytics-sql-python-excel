@@ -4,6 +4,12 @@
   "buildCommand": null,
   "installCommand": null,
   "outputDirectory": "web",
+  "functions": {
+    "api/analyst.py": {
+      "maxDuration": 30,
+      "excludeFiles": "{docs/**,data/**,excel/**,notebooks/**,web/**,tests/**,reports/**,sql/**,scripts/**,portfolio/tests/**}"
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",

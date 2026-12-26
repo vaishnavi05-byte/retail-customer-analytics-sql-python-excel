@@ -2,9 +2,22 @@
 
 **[Open the interactive dashboard](https://retail-customer-studio.vercel.app/)** · Public browser demo · No sign-in required
 
+[Compare the top 500 and top 100 products](https://retail-customer-studio.vercel.app/?view=concentration&n=500&pin=100) · [Explore the analyst and all four projects](portfolio/README.md)
+
+Choose **Ask analyst** and try “What share of revenue came from the top 75 products?” The deployed MiniLM service selects approved read-only calculations. You can inspect the SQL and result rows, ask follow-ups and save the report.
+
 [Sales growth, customer priorities and repeat-purchase evidence](docs/decision-views.md)
 
 **SQL / SQLite · Python / pandas · Excel**
+
+**[Ask the retail SQL copilot](copilot/README.md)** · [Executive brief and SQL](copilot/executive-brief.html)
+
+The top 100 SKUs generated **31.55% of net sales**. Among customers with full follow-up, **45.05% bought again within 90 days**. The [local analyst](copilot/README.md) uses FastAPI and MCP to answer questions with checked SQL, denominators and supporting rows. Run the lightweight command below from the repository root to check one metric.
+
+```sh
+python -m pip install -r copilot/requirements.txt
+python copilot/retail_copilot.py "What share of net sales came from the top 100 SKUs?"
+```
 
 Investigate customer value, credit-note exposure and repeat purchasing across **541,909 public retail records**. The project combines **25 SQL scripts**, a reproducible Python pipeline, an executed analysis notebook and a **five-tab Excel workbook** with country selection and customer lookup.
 

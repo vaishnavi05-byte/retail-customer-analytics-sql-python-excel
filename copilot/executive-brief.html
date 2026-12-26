@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retail performance | Executive brief</title><style>
+*{box-sizing:border-box} body{background:#f4f3ee;margin:0;color:#1b303b;font:16px/1.45 'Segoe UI',Arial,sans-serif}
+main{max-width:920px;background:white;margin:32px auto;padding:46px 56px}
+header,footer,.line{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:baseline}
+header{font-weight:650;text-transform:uppercase;letter-spacing:1.4px;font-size:12px;border-top:4px solid #135e5c;padding-top:13px;color:#135e5c}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.025em;color:#102f40;font-weight:normal;margin:0}
+h1{font-size:clamp(32px,5vw,45px);line-height:1.12;margin:30px 0 14px}
+h2{font-size:24px;line-height:1.15}p{margin:7px 0 12px}
+.lead{font-size:18px;color:#415965;margin-bottom:25px}
+section{border-top:1px solid #bbc9ca;padding:19px 0 13px;break-inside:avoid}
+strong{font-size:24px;color:#096762;font-variant-numeric:tabular-nums}
+small,summary,footer{font-size:13px;color:#4a6470}
+details{padding-top:4px}summary{cursor:pointer;color:#075e5b;font-weight:600;width:max-content}
+summary:hover{text-decoration:underline}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f5f4;padding:14px;font-size:13px}
+footer{border-top:2px solid #12394c;margin-top:8px;padding-top:12px}a{color:#08605e}
+@media(max-width:740px){main{margin:0;padding:24px}.line{display:block}strong{display:block;margin-top:8px}}
+@media print{body{background:white}main{margin:0;padding:0}details{display:none}section{padding:10px 0}h1{margin-top:12px}}
+</style>
+<main><header><span>Retail performance &nbsp; / &nbsp; Executive brief</span><span>Dec 2010 – Nov 2011</span></header>
+<h1>Product mix and repeat purchases</h1>
+<p class="lead">The top 100 products generated 31.6% of net sales. Among shoppers with enough follow-up time, 45.0% returned within 90 days.</p>
+<section><div class="line"><h2>How concentrated are sales?</h2><strong>31.55%</strong></div>
+<p>The top 100 SKUs accounted for 31.55% of net sales (£2,950,583.74 of £9,350,947.21).</p><small>Ranked by sales less credits, with SKU as the tie-breaker. Review stock availability for the leading 100 products.</small>
+<details><summary>View SQL</summary><pre>SELECT SUM(net) AS leading, (SELECT SUM(net) FROM products) AS total FROM (SELECT net FROM products ORDER BY net DESC, sku LIMIT :n) AS leaders
+Bindings: {&quot;n&quot;: 100}</pre></details></section><section><div class="line"><h2>How often do shoppers return?</h2><strong>45.05%</strong></div>
+<p>1,496 of 3,321 eligible customers (45.05%) bought again within 90 days.</p><small>Only customers with a full 90 days of follow-up qualify. A second invoice on the same day does not count.</small>
+<details><summary>View SQL</summary><pre>SELECT SUM(repeat_customers) AS repeat_count, SUM(eligible_customers) AS eligible FROM repeat_cohorts</pre></details></section><section><div class="line"><h2>Who merits a reactivation test?</h2><strong>108 customers</strong></div>
+<p>108 high-value customers had no purchase for at least 90 days. Their prior purchases totaled £442,570.72.</p><small>These customers ranked in the top spending quartile. Test a targeted offer against a holdout group before estimating any recovered sales.</small>
+<details><summary>View SQL</summary><pre>SELECT customers, sales FROM segments WHERE segment = &#x27;High value inactive&#x27;</pre></details></section><section><div class="line"><h2>How much did the store sell?</h2><strong>£9.35m</strong></div>
+<p>Net sales were £9,350,947.21 after £304,597.42 in credits.</p><small>All eligible merchandise sales less credit notes, including purchases with no customer ID.</small>
+<details><summary>View SQL</summary><pre>SELECT SUM(sales) AS sales, SUM(credits) AS credits, SUM(net) AS net FROM months</pre></details></section><section><div class="line"><h2>When did sales peak?</h2><strong>2011-11</strong></div>
+<p>Net sales peaked in 2011-11 at £1,432,731.70.</p><small>The analysis includes twelve complete months. The incomplete final month of the source file was excluded.</small>
+<details><summary>View SQL</summary><pre>SELECT month, net FROM months ORDER BY net DESC, month LIMIT 1</pre></details></section>
+<footer><span>Vaishnavi Bopche &nbsp; · &nbsp; Retail Customer Analytics</span>
+<span>Derived from <a href="https://doi.org/10.24432/C5BW33">Chen, UCI Online Retail</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span></footer></main></html>

@@ -1,0 +1,5 @@
+fastapi==0.168.5
+sqlglot==30.41.0
+numpy>=1.26,<3
+onnxruntime==1.32.0
+tokenizers==0.22.2

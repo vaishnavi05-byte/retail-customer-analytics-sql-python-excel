@@ -1,0 +1,367 @@
+{
+  "source": {
+    "title": "Clore, Cios, DeShazo & Strack (2014). Diabetes 130-US Hospitals for Years 1999–2008.",
+    "dataset": "UCI 296",
+    "doi": "https://doi.org/10.24432/C5230J",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "method": "One eligible index encounter per patient. Early return uses the UCI <30 label.",
+    "project": "hospital-readmission-analysis",
+    "queries": [
+      "sql/02_cohort.sql",
+      "sql/03_analysis.sql",
+      "sql/04_checks.sql"
+    ],
+    "results_sha256": {
+      "overview.csv": "1eae4ba830510634775d78a5a7d8e1425a1cad184bbe1b3b22a73036351ab62a",
+      "cohort_flow.csv": "2565a543a15a8904735727525ca67dbeae735e2a588d0a9974d5ed390530a116",
+      "outcomes.csv": "fc971d0eb1e8f7a210683a9b379a9da667b4f2009345776848e327cf29b89256",
+      "prior_visits.csv": "1e07e532b594ade2f947b1515bee9e64e87d3e0a72ced745e6b34ee28e2f1385",
+      "review_coverage.csv": "9ae458a5bed342b2d00b3f2d8afdd240c6202a10f4fe1309c69d3d3008705ecd",
+      "age.csv": "07c0c0454b3ae619b7047db0d55d837bc2a53cd38acffb5094ae8c5ead2ed9ba",
+      "age_standardized.csv": "1ddca3bf0c6a2c2cfe2078e6911999fa8ef4efef75699e65e0c9f714b564367b",
+      "diagnosis.csv": "4185bd296889aff9352ccc76b0e8eca70d0e84eac264626401c4d3659e2b5aeb",
+      "discharge.csv": "fb597b320656c30a9903b0111f013302b4c543cb51095ff8aea26683d2a6fefa",
+      "admission_type.csv": "34e45680b84509a901fb517fde8665bca6939977ca9daccf250d338e01c9c13f",
+      "a1c.csv": "29751d08564eb1336567ec163af3262fceabe85bff94e0bff8c05e0e745c665f",
+      "a1c_testing.csv": "51d5679e23701237af328ff2c6b17eef7c67ce118975a8d54f8c3d1a685c571f",
+      "medication_change.csv": "2a7ccfbc5976aeb269425bcc9c90baa3b74b205e658a0ddc98a57d7cd7576356"
+    }
+  },
+  "tables": {
+    "overview": [
+      {
+        "patients": 69973,
+        "early_returns": 6277,
+        "missing_primary": 10
+      }
+    ],
+    "cohort_flow": [
+      {
+        "raw_encounters": 101766,
+        "repeat_encounters": 30248,
+        "index_visits": 71518,
+        "deaths": 1084,
+        "hospice": 461,
+        "invalid_discharge": 0,
+        "patients": 69973
+      }
+    ],
+    "outcomes": [
+      {
+        "outcome": "NO",
+        "patients": 41474
+      },
+      {
+        "outcome": ">30",
+        "patients": 22222
+      },
+      {
+        "outcome": "<30",
+        "patients": 6277
+      }
+    ],
+    "prior_visits": [
+      {
+        "prior_visits": "0",
+        "patients": 61782,
+        "early_returns": 5015
+      },
+      {
+        "prior_visits": "1",
+        "patients": 5794,
+        "early_returns": 747
+      },
+      {
+        "prior_visits": "2",
+        "patients": 1501,
+        "early_returns": 278
+      },
+      {
+        "prior_visits": "3+",
+        "patients": 896,
+        "early_returns": 237
+      }
+    ],
+    "review_coverage": [
+      {
+        "minimum_prior": 0,
+        "patients": 69973,
+        "early_returns": 6277,
+        "returns_outside_group": 0
+      },
+      {
+        "minimum_prior": 1,
+        "patients": 8191,
+        "early_returns": 1262,
+        "returns_outside_group": 5015
+      },
+      {
+        "minimum_prior": 2,
+        "patients": 2397,
+        "early_returns": 515,
+        "returns_outside_group": 5762
+      },
+      {
+        "minimum_prior": 3,
+        "patients": 896,
+        "early_returns": 237,
+        "returns_outside_group": 6040
+      }
+    ],
+    "age": [
+      {
+        "age_midpoint": 5,
+        "patients": 153,
+        "early_returns": 3
+      },
+      {
+        "age_midpoint": 15,
+        "patients": 534,
+        "early_returns": 26
+      },
+      {
+        "age_midpoint": 25,
+        "patients": 1121,
+        "early_returns": 83
+      },
+      {
+        "age_midpoint": 35,
+        "patients": 2692,
+        "early_returns": 188
+      },
+      {
+        "age_midpoint": 45,
+        "patients": 6828,
+        "early_returns": 506
+      },
+      {
+        "age_midpoint": 55,
+        "patients": 12349,
+        "early_returns": 879
+      },
+      {
+        "age_midpoint": 65,
+        "patients": 15684,
+        "early_returns": 1412
+      },
+      {
+        "age_midpoint": 75,
+        "patients": 17750,
+        "early_returns": 1817
+      },
+      {
+        "age_midpoint": 85,
+        "patients": 11102,
+        "early_returns": 1195
+      },
+      {
+        "age_midpoint": 95,
+        "patients": 1760,
+        "early_returns": 168
+      }
+    ],
+    "age_standardized": [
+      {
+        "prior_visits": "0",
+        "standardized_pct": "8.13",
+        "age_bands": 4,
+        "smallest_cell": 4086
+      },
+      {
+        "prior_visits": "1",
+        "standardized_pct": "12.84",
+        "age_bands": 4,
+        "smallest_cell": 259
+      },
+      {
+        "prior_visits": "2",
+        "standardized_pct": "18.39",
+        "age_bands": 4,
+        "smallest_cell": 87
+      },
+      {
+        "prior_visits": "3+",
+        "standardized_pct": "26.16",
+        "age_bands": 4,
+        "smallest_cell": 68
+      }
+    ],
+    "diagnosis": [
+      {
+        "diagnosis_group": "Injury and poisoning",
+        "patients": 4694,
+        "early_returns": 506
+      },
+      {
+        "diagnosis_group": "Circulatory",
+        "patients": 21316,
+        "early_returns": 2065
+      },
+      {
+        "diagnosis_group": "Diabetes",
+        "patients": 5748,
+        "early_returns": 524
+      },
+      {
+        "diagnosis_group": "Genitourinary",
+        "patients": 3414,
+        "early_returns": 306
+      },
+      {
+        "diagnosis_group": "Other",
+        "patients": 22020,
+        "early_returns": 1836
+      },
+      {
+        "diagnosis_group": "Respiratory",
+        "patients": 6446,
+        "early_returns": 536
+      },
+      {
+        "diagnosis_group": "Digestive",
+        "patients": 6325,
+        "early_returns": 502
+      }
+    ],
+    "discharge": [
+      {
+        "code": 22,
+        "patients": 1410,
+        "early_returns": 371
+      },
+      {
+        "code": 5,
+        "patients": 913,
+        "early_returns": 188
+      },
+      {
+        "code": 2,
+        "patients": 1539,
+        "early_returns": 212
+      },
+      {
+        "code": 3,
+        "patients": 8784,
+        "early_returns": 1176
+      },
+      {
+        "code": 4,
+        "patients": 541,
+        "early_returns": 56
+      },
+      {
+        "code": 18,
+        "patients": 2474,
+        "early_returns": 251
+      },
+      {
+        "code": 7,
+        "patients": 409,
+        "early_returns": 39
+      },
+      {
+        "code": 6,
+        "patients": 8289,
+        "early_returns": 789
+      },
+      {
+        "code": 1,
+        "patients": 44317,
+        "early_returns": 3078
+      },
+      {
+        "code": 25,
+        "patients": 778,
+        "early_returns": 48
+      }
+    ],
+    "admission_type": [
+      {
+        "admission_type": "Emergency",
+        "patients": 35466,
+        "early_returns": 3252
+      },
+      {
+        "admission_type": "Elective",
+        "patients": 13785,
+        "early_returns": 1141
+      },
+      {
+        "admission_type": "Urgent",
+        "patients": 12802,
+        "early_returns": 1148
+      },
+      {
+        "admission_type": "Unspecified",
+        "patients": 4516,
+        "early_returns": 450
+      },
+      {
+        "admission_type": "Not Available",
+        "patients": 3086,
+        "early_returns": 264
+      },
+      {
+        "admission_type": "Not Mapped",
+        "patients": 291,
+        "early_returns": 21
+      },
+      {
+        "admission_type": "Trauma Center",
+        "patients": 18,
+        "early_returns": 0
+      },
+      {
+        "admission_type": "Newborn",
+        "patients": 9,
+        "early_returns": 1
+      }
+    ],
+    "a1c": [
+      {
+        "a1c_result": "None",
+        "patients": 57128,
+        "early_returns": 5199
+      },
+      {
+        "a1c_result": "Norm",
+        "patients": 3741,
+        "early_returns": 323
+      },
+      {
+        "a1c_result": ">7",
+        "patients": 2865,
+        "early_returns": 246
+      },
+      {
+        "a1c_result": ">8",
+        "patients": 6239,
+        "early_returns": 509
+      }
+    ],
+    "a1c_testing": [
+      {
+        "testing": "No result",
+        "patients": 57128,
+        "early_returns": 5199
+      },
+      {
+        "testing": "Result recorded",
+        "patients": 12845,
+        "early_returns": 1078
+      }
+    ],
+    "medication_change": [
+      {
+        "change_status": "Unchanged",
+        "patients": 38482,
+        "early_returns": 3306
+      },
+      {
+        "change_status": "Changed",
+        "patients": 31491,
+        "early_returns": 2971
+      }
+    ]
+  }
+}

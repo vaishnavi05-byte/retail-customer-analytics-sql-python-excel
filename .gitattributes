@@ -11,3 +11,9 @@ notebooks/retail_analysis.ipynb linguist-generated=true
 
 # Browser data is a generated analytical export; dashboard code remains counted.
 web/data.json linguist-generated=true
+*.onnx binary
+*.db binary
+*.woff2 binary
+portfolio/model/tokenizer.json -text linguist-generated=true
+portfolio/data/*.json linguist-generated=true
+web/pharma/data.js linguist-generated=true

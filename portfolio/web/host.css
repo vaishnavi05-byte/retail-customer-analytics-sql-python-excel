@@ -1,0 +1,9 @@
+@font-face{font-family:Portfolio;src:url("/retail/assets/manrope-400.woff2") format("woff2");font-weight:400 800;font-display:swap}
+:root{--portfolio-offset:46px;scroll-padding-top:var(--portfolio-offset)}
+portfolio-navigation{display:block;position:sticky;top:0;height:var(--portfolio-offset);z-index:1000;background:#0d1928}
+body:has(portfolio-navigation[data-project=retail]) #ask-analyst{display:none}
+@media(min-width:861px){
+ body:has(portfolio-navigation) .app-shell{min-height:calc(100dvh - var(--portfolio-offset))}
+ body:has(portfolio-navigation) .sidebar{top:var(--portfolio-offset);height:calc(100dvh - var(--portfolio-offset))}
+}
+@media print{portfolio-navigation{display:none}:root{--portfolio-offset:0px}}

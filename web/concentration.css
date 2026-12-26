@@ -1,0 +1,197 @@
+/* Cumulative net sales curve. Keep product rank and the selected share on the same instrument. */
+.rank-instrument {
+  --paper:#102941;
+  --platinum:#c6dbef;
+  --grid:#35516d;
+  --active:#67f0d4;
+  --pad:25px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(286px,31%);
+  grid-template-areas:"controls controls" "plot reading";
+  background:var(--paper);
+  color:white;
+  border-radius:14px;
+  padding:0 var(--pad) var(--pad);
+}
+.rank-instrument p {color:var(--platinum);line-height:1.6;font-size:.875rem}
+.rank-instrument :focus-visible {outline-color:var(--active)}
+.rank-controls,.rank-stepper,.rank-presets,.rank-input,.rank-chart-title {display:flex;align-items:center}
+.rank-controls {
+  grid-area:controls;
+  justify-content:space-between;
+  border-bottom:1px solid var(--grid);
+  padding-block:18px;
+  gap:12px;
+}
+.rank-stepper {font-size:1.25rem;font-weight:700;gap:12px}
+.rank-input {background:#0c2035;border:1px solid #54718f;border-radius:7px;overflow:hidden}
+.rank-input button,.rank-presets button {
+  border:0;
+  background:transparent;
+  color:var(--platinum);
+  min-height:40px;
+  font-size:.875rem;
+  font-weight:700;
+}
+.rank-input button {display:grid;place-items:center;width:40px}
+.rank-input :focus-visible,.rank-presets button:focus-visible {outline-offset:-3px}
+#sku-count {
+  appearance:textfield;
+  color:white;
+  font-size:1.125rem;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  text-align:center;
+  background:transparent;
+  border:0;
+  border-inline:1px solid var(--grid);
+  width:4rem;
+  min-height:40px;
+  padding:2px;
+  caret-color:var(--active);
+}
+#sku-count::-webkit-inner-spin-button,#sku-count::-webkit-outer-spin-button {appearance:none;margin:0}
+#sku-count:invalid {background:#60283a}
+.rank-presets {gap:4px}
+.rank-presets button {border-radius:6px;min-width:49px;padding:6px 12px}
+.rank-controls button:hover:enabled {color:white;background:var(--grid)}
+.rank-presets button[aria-pressed=true],.rank-presets button[aria-pressed=true]:hover {background:var(--active);color:#082a34}
+.rank-chart {grid-area:plot;min-width:0;padding:22px var(--pad) 0 0;display:flex;flex-direction:column}
+.rank-chart-title {justify-content:space-between;gap:10px;margin-bottom:10px}
+.rank-chart-title h2,.rank-reading h2 {font-size:1.0625rem}
+.rank-chart-title span,.rank-axis {font-size:.75rem;color:var(--platinum)}
+.rank-chart .rank-axis {text-align:center;font-size:.75rem;max-width:none;margin-left:24px}
+.rank-plot {position:relative;flex:1;min-height:290px}
+#sku-curve {
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  cursor:crosshair;
+  user-select:none;
+  touch-action:pan-y;
+  stroke:none;
+  color:var(--active);
+}
+.rank-guides line {stroke:var(--grid);stroke-width:1;stroke-dasharray:2 4}
+.rank-guides text {font-size:12px;fill:#bed4eb;stroke:none}
+#rank-label text {fill:#0b2b37;stroke:none;font-size:13px;font-weight:800}
+#sku-slider {
+  position:absolute;
+  bottom:20px;
+  height:44px;
+  appearance:none;
+  background:transparent;
+  min-height:0;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:6px;
+  cursor:ew-resize;
+}
+#sku-slider::-webkit-slider-runnable-track {
+  height:4px;
+  border-radius:4px;
+  background:linear-gradient(to right,var(--active) var(--portion),#567491 var(--portion));
+}
+#sku-slider::-webkit-slider-thumb {
+  appearance:none;
+  width:18px;height:18px;
+  margin-top:-7px;
+  background:var(--active);
+  border:3px solid #173750;
+  border-radius:50%;
+  outline:1px solid var(--active);
+}
+#sku-slider::-moz-range-track {height:4px;background:#567491;border-radius:4px}
+#sku-slider::-moz-range-progress {height:4px;background:var(--active)}
+#sku-slider::-moz-range-thumb {width:14px;height:14px;border-radius:50%;background:var(--active);border:2px solid #173750;outline:1px solid var(--active)}
+.rank-reading {grid-area:reading;display:flex;flex-direction:column;justify-content:center;gap:21px;margin-top:var(--pad);padding-left:var(--pad);border-left:1px solid var(--grid)}
+#sku-share {font-size:3.25rem;color:var(--active);display:block;letter-spacing:-.035em;line-height:1.12;margin-bottom:2px;font-weight:800}
+#sku-amount {margin-top:11px;min-height:4.8em}
+#sku-amount strong {color:white;white-space:nowrap}
+.rank-comparison {border-top:1px solid var(--grid);padding-top:19px}
+.rank-comparison h3 {margin:0 0 6px;font-size:1rem}
+#sku-difference {color:#ffda9a;font-weight:700;margin-bottom:4px}
+#pin-rank {background:transparent;border-color:#6382a2;margin-top:16px;color:white}
+#pin-rank:hover {background:#253f5b;border-color:var(--platinum)}
+.rank-milestones {
+  display:grid;
+  grid-template-columns:minmax(220px,1.6fr) repeat(4,minmax(0,1fr));
+  gap:10px;
+  align-items:center;
+  margin-top:18px;
+  padding:16px 20px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:white;
+}
+.rank-milestones h2 {font-size:1.0625rem}
+.rank-milestones p {font-size:.8125rem;margin-top:4px}
+.rank-milestones button {
+  display:grid;
+  text-align:left;
+  gap:3px;
+  padding:9px 15px;
+  background:none;
+  border:none;
+  border-radius:7px;
+}
+.rank-milestones button:hover,.rank-milestones button[aria-pressed=true] {background:var(--soft)}
+.rank-milestones button strong {font-size:1.375rem;line-height:1.25;letter-spacing:-.025em;font-weight:800}
+.rank-milestones button span {display:flex;align-items:center;gap:8px;font-size:.8125rem;color:var(--accent-dark);font-weight:700;white-space:nowrap}
+.rank-milestones button svg {width:15px}
+.rank-method {margin:10px 0;font-size:.875rem}
+.rank-method summary {display:list-item;max-width:max-content;color:var(--accent-dark);font-weight:700;padding:11px 2px}
+.rank-method[open] {margin-bottom:20px}
+.rank-method p {margin-top:8px;max-width:85ch}
+.rank-method pre {padding:15px;background:var(--nav);color:#d9ecff;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:7px}
+@media(max-width:1220px) {
+  .rank-instrument {--pad:19px;grid-template-columns:minmax(0,1fr) 270px}
+  .rank-presets button {min-width:40px;padding-inline:10px}
+  .rank-milestones {gap:5px;padding:14px 16px}
+  .rank-milestones button {padding-inline:8px}
+}
+@media(max-width:1000px) {
+  .rank-instrument {grid-template-columns:minmax(0,1fr);grid-template-areas:"controls" "plot" "reading"}
+  .rank-controls {flex-wrap:wrap}
+  .rank-reading {margin:16px 0 0;padding:16px 0 0;border-left:none;border-top:1px solid var(--grid);flex-direction:row}
+  .rank-reading>div {flex:1}
+  .rank-comparison {padding:0 0 0 20px;border-top:none;border-left:1px solid var(--grid)}
+  .rank-chart {padding:18px 0 0}
+  .rank-milestones {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rank-milestones>div {grid-column:1/-1;margin-bottom:6px}
+  .rank-plot {min-height:246px}
+}
+@media(max-width:650px) {
+  .rank-instrument {
+    --pad:16px;
+    grid-template-areas:"controls" "summary" "plot" "comparison";
+  }
+  .rank-controls {justify-content:center;padding-block:14px 10px;gap:8px}
+  .rank-stepper {font-size:1.125rem}
+  .rank-presets {width:100%;justify-content:space-between;gap:1px}
+  .rank-presets button {padding-inline:5px;min-width:0;font-size:.8125rem;flex:1}
+  .rank-presets button:last-child {flex:1.24}
+  .rank-reading {display:contents}
+  #sku-summary {grid-area:summary;margin-top:14px}
+  #sku-summary h2 {display:flex;align-items:baseline;gap:9px;font-size:.9375rem}
+  #sku-share {font-size:2.125rem}
+  #sku-amount {margin:5px 0 0;font-size:.8125rem;min-height:3.2em}
+  .rank-chart-title {margin-bottom:6px}
+  .rank-chart-title h2 {font-size:.9375rem}
+  .rank-chart-title span {font-size:.75rem;white-space:nowrap}
+  .rank-plot {min-height:222px}
+  .rank-comparison {grid-area:comparison;margin-top:16px;padding:15px 0 0;border-left:none;border-top:1px solid var(--grid)}
+  #pin-rank {width:100%}
+  .rank-milestones {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+  .rank-milestones button {padding-inline:2px}
+}
+/* Portfolio navigation supplies the analyst action, leaving room beside the title. */
+@media(max-width:415px) {
+  body:has(portfolio-navigation[data-project="retail"]) .page-header {display:grid}
+  body:has(portfolio-navigation[data-project="retail"]) .page-heading {display:contents}
+  body:has(portfolio-navigation[data-project="retail"]) .page-heading p {margin:0}
+}
+@media print {
+  .rank-instrument {print-color-adjust:exact;break-inside:avoid}
+  .rank-plot {min-height:250px}
+  #pin-rank,.rank-chart-title span {display:none}
+}

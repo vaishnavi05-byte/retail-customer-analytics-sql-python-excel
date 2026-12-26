@@ -17,6 +17,11 @@
       "description": "Explore net merchandise sales, credit notes and country contribution."
     },
     {
+      "id": "concentration",
+      "title": "Product concentration",
+      "description": "How much of net sales came from the leading products?"
+    },
+    {
       "id": "sales-rca",
       "title": "Sales Growth RCA",
       "description": "Compare complete periods and explain a change in net merchandise sales."

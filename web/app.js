@@ -9,9 +9,17 @@ let config, data, orders = [], current = 'overview', selection = {}, tableState 
 const money = n => `${config.unit} ${fmt(n / 100,2)}`;
 const compactMoney = n => `${config.unit} ${short(n / 100)}`;
 const icons = {overview:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',leakage:'<path d="M3 4h18M5 4v9l7 7 7-7V4M8 9h8"/>',delivery:'<path d="M3 5h11v12H3zM14 9h4l3 4v4h-7M7 17v1M17 17v1"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',customers:'<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M21 21v-3a6 6 0 0 0-3-5"/>',cohorts:'<path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/>',scenario:'<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>',states:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',orders:'<path d="M4 3h16v18H4zM8 7h8M8 12h8M8 17h5"/>',method:'<path d="M3 4h7l2 2 2-2h7v16h-7l-2 2-2-2H3zM12 6v16"/>'};
+Object.assign(icons, {
+  concentration:'<path d="M3 4v16h18M6 16C8 8 13 6 21 5M6 16h14M12 16V9"/>',
+  'sales-rca':'<path d="M3 3v17h18M6 14l4-5 4 3 6-7m-5 0h5v5"/>',
+  priorities:'<path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/>',
+  'repeat-model':'<path d="M4 10a8 8 0 0 1 14-3l2 3m0-6v6h-6m6 4a8 8 0 0 1-14 3l-2-3m0 6v-6h6"/>',
+  external:'<path d="M5 19 19 5M7 5h12v12"/>',
+  arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>'
+});
 const icon = name => `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[name] || icons.overview}</svg>`;
 function group(rows,key) { const m = new Map(); rows.forEach(r => {if(!m.has(r[key])) m.set(r[key],[]); m.get(r[key]).push(r)}); return [...m]; }
-function selectField(key,label,values) {return `<label>${label}<select data-filter="${key}" aria-label="${label}"><option value="">All ${({Category:'categories',Country:'countries'}[label] || label.toLowerCase()+'s')}</option>${values.map(v=>`<option value="${esc(v)}" ${selection[key]===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`}
+function selectField(key,label,values) {return `<label>${label}<select data-filter="${key}" aria-label="${label}"><option value="">All ${({Category:'categories',Country:'countries'}[label] || label.toLowerCase()+'s')}</option>${values.map(v=>`<option value="${esc(v)}" ${selection[key]===v?'selected':''}>${esc(key==="month"?monthLabel(v):v)}</option>`).join('')}</select></label>`}
 function setFilters() {
   const active = config.kind !== 'retail' || ['overview','sales-rca'].includes(current);
   $('#filters').hidden = !active;
@@ -24,33 +32,40 @@ function filtered() {
   const scope = ['sales-rca','delivery-rca'].includes(current) ? {region:selection.region} : selection;
   return orders.filter(r=>Object.entries(scope).every(([k,v])=>!v || r[k]===v));
 }
-function syncURL() {const p = new URLSearchParams({view:current}); Object.entries(selection).filter(([,v])=>v).forEach(([k,v])=>p.set(k,v)); decisionState.write(p,current); history.replaceState(null,'',`${location.pathname}?${p}`)}
+function syncURL() {
+  const p = new URLSearchParams({view:current});
+  if (current === 'concentration') concentration.write(p);
+  else {
+    Object.entries(selection).filter(([,v])=>v).forEach(([k,v])=>p.set(k,v));
+    decisionState.write(p,current);
+  }
+  history.replaceState(null,'',`${location.pathname}?${p}`);
+}
 function navigate(view, updateURL=true) {
   current = config.views.some(v=>v.id===view) ? view : 'overview'; tablePage=0; tableState={};
   document.querySelectorAll('[data-view]').forEach(el=>{el.classList.toggle('active',el.dataset.view===current);el.setAttribute('aria-current',el.dataset.view===current?'page':'false')});
   const item = config.views.find(v=>v.id===current); $('#page-title').textContent=item.title; $('#page-subtitle').textContent=item.description;
-  setFilters();renderContent();window.scrollTo({top:0});if(updateURL)syncURL();
+  setFilters();
+  renderContent();
+  window.scrollTo({top:0});
+  if(updateURL) syncURL();
+  const active = $('#navigation .active');
+  requestAnimationFrame(() => {
+    if (matchMedia('(max-width: 860px)').matches) active.scrollIntoView({block:'nearest',inline:'nearest'});
+  });
 }
 function panel(title,sub,body,extra='') { return `<section class="panel ${extra}"><div class="panel-heading"><h2>${title}</h2><p>${sub}</p></div>${body}</section>`; }
 function kpis(items) {return `<dl class="kpis">${items.map(([label,value,note,type])=>`<div class="${type || ''}"><dt>${label}</dt><dd>${value}</dd><span>${note}</span></div>`).join('')}</dl>`;}
 function note(title,text,type='') {return `<aside class="insight ${type}"><strong>${title}</strong><p>${text}</p></aside>`;}
-function lineChart(entries,formatter=compactMoney,xLabel='Month',description='Monthly trend') {
-  if(!entries.length)return '<p class="empty">No data in this selection. Reset filters to start again.</p>';
-  const W=760,H=260,L=72,R=24,T=24,B=46, values=entries.map(e=>e[1]), max=Math.max(...values,1), min=Math.min(...values,0), range=max-min || 1;
-  const x=i=>L+i*(W-L-R)/Math.max(entries.length-1,1),y=v=>T+(max-v)/range*(H-T-B);
-  const ticks=Array.from({length:4},(_,i)=>min+range*i/3);
-  const labels=entries.map((e,i)=>i===0||i===entries.length-1||i%Math.max(1,Math.ceil(entries.length/5))===0 ? `<text x="${x(i)}" y="${H-14}" text-anchor="middle">${esc(e[0])}</text>`:'').join('');
-  return `<div class="chart-wrap"><svg class="line-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(description)}. Expand View chart data below for exact values.">${ticks.map(v=>`<line x1="${L}" y1="${y(v)}" x2="${W-R}" y2="${y(v)}"/><text x="${L-12}" y="${y(v)+4}" text-anchor="end">${esc(formatter(v))}</text>`).join('')}<path class="trend-line" d="${entries.map((e,i)=>`${i?'L':'M'}${x(i)},${y(e[1])}`).join(' ')}"/>${entries.map((e,i)=>`<circle cx="${x(i)}" cy="${y(e[1])}" r="4"><title>${esc(e[0])}: ${esc(formatter(e[1]))}</title></circle>`).join('')}${labels}</svg></div><details class="chart-data"><summary>View chart data</summary><table><thead><tr><th scope="col">${esc(xLabel)}</th><th scope="col">Value</th></tr></thead><tbody>${entries.map(([m,v])=>`<tr><td>${esc(m)}</td><td class="numeric">${esc(formatter===compactMoney?money(v):formatter(v))}</td></tr>`).join('')}</tbody></table></details>`;
-}
 function bars(entries,formatter=compactMoney,filterKey='',limit=8) {
   const sorted=entries.sort((a,b)=>b[1]-a[1]).slice(0,limit), max=Math.max(...sorted.map(e=>Math.abs(e[1])),1);
   if(!sorted.length)return '<p class="empty">No records match this selection. Reset filters to start again.</p>';
-  return `<div class="bars">${sorted.map(([label,value,secondary])=>`<${filterKey?'button':'div'} ${filterKey?`type="button" data-bar="${esc(label)}" data-key="${filterKey}"`:''} class="bar-row"><span class="bar-label">${esc(label)}</span><span class="bar-track"><span class="bar-fill" style="width:${Math.max(Math.abs(value)/max*100,.4)}%"></span></span><span class="bar-value">${esc(formatter(value))}${secondary?`<small>${esc(secondary)}</small>`:''}</span></${filterKey?'button':'div'}>`).join('')}</div>`;
+  return `<div class="bars">${sorted.map(([label,value,secondary])=>`<${filterKey?'button':'div'} ${filterKey?`type="button" data-bar="${esc(label)}" data-key="${filterKey}"`:''} class="bar-row"><span class="bar-label">${esc(label)}</span><span class="bar-track"><span class="bar-fill${value<0?' adverse':''}" style="width:${Math.abs(value)/max*100}%"></span></span><span class="bar-value"><span>${esc(formatter(value))}</span>${secondary?`<small>${esc(secondary)}</small>`:''}</span></${filterKey?'button':'div'}>`).join('')}</div>`;
 }
 function dataTable(rows, columns, title, subtitle, defaultSort='') {
   tableRows=rows;tableColumns=columns;
   if(defaultSort&&!tableState.sort){tableState.sort=defaultSort;tableState.desc=true;}
-  return panel(title,subtitle,`<div class="table-tools"><label class="search-label">Search table<input id="table-search" type="search" placeholder="Search these results" value="${esc(tableState.search || '')}"></label><button class="button secondary" id="download-csv" type="button">Export filtered CSV</button></div><div class="table-scroll"><table id="evidence-table"><thead><tr>${columns.map(c=>`<th scope="col" aria-sort="${tableState.sort===c.key?(tableState.desc?'descending':'ascending'):'none'}"><button data-sort="${c.key}">${esc(c.title)}<span aria-hidden="true">${tableState.sort===c.key?(tableState.desc?' ▾':' ▴'):' ↕'}</span></button></th>`).join('')}</tr></thead><tbody id="table-body"></tbody></table></div><div class="pagination"><span id="table-count" aria-live="polite"></span><div><button id="previous-page" class="button secondary" type="button">Previous</button><button id="next-page" class="button secondary" type="button">Next</button></div></div><div id="row-detail"></div>`,'full');
+  return panel(title,subtitle,`<div class="table-tools"><label class="search-label">Search table<input id="table-search" type="search" placeholder="Search these results" value="${esc(tableState.search || '')}"></label><button class="button secondary" id="download-csv" type="button">Export filtered CSV</button></div><div class="table-scroll"><table id="evidence-table"><thead><tr>${columns.map(c=>`<th scope="col" aria-sort="${tableState.sort===c.key?(tableState.desc?'descending':'ascending'):'none'}"><button data-sort="${c.key}">${esc(c.title)}<svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 6 8 2l4 4"/><path d="m4 10 4 4 4-4"/></svg></button></th>`).join('')}</tr></thead><tbody id="table-body"></tbody></table></div><div class="pagination"><span id="table-count" aria-live="polite"></span><div><button id="previous-page" class="button secondary" type="button">Previous</button><button id="next-page" class="button secondary" type="button">Next</button></div></div><div id="row-detail"></div>`,'full');
 }
 function getTableRows() {
   let rows=tableRows.filter(r=>!tableState.search || Object.values(r).join(' ').toLowerCase().includes(tableState.search.toLowerCase()));
@@ -59,12 +74,13 @@ function getTableRows() {
 }
 function paintTable() {
   if(!$('#table-body'))return;
+  $('#row-detail').replaceChildren();
   const rows=getTableRows(),start=tablePage*10;
   $('#table-body').innerHTML=rows.slice(start,start+10).map(r=>`<tr>${tableColumns.map(c=>`<td class="${c.numeric?'numeric':''}">${c.detail?`<button class="text-button" data-detail="${esc(r[c.key])}">${esc(r[c.key])}</button>`:esc(c.format?c.format(r[c.key]):r[c.key])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${tableColumns.length}" class="empty">No matching records. Change your search or reset filters.</td></tr>`;
   $('#table-count').textContent = rows.length ? `${fmt(start+1)}–${fmt(Math.min(start+10,rows.length))} of ${fmt(rows.length)} records` : '0 records';
   $('#previous-page').disabled=tablePage===0;$('#next-page').disabled=start+10>=rows.length;
-  $('#evidence-table').querySelectorAll('th').forEach(th=>{const k=th.querySelector('button').dataset.sort;th.setAttribute('aria-sort',tableState.sort===k?(tableState.desc?'descending':'ascending'):'none');th.querySelector('span').textContent=tableState.sort===k?(tableState.desc?' ▾':' ▴'):' ↕'});
-  document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>{const r=tableRows.find(r=>String(r.id)===b.dataset.detail);$('#row-detail').innerHTML=`<div class="detail"><h3>${config.kind==='retail'?'Customer':'Order'} ${esc(r.id)}</h3><dl>${Object.entries(r).map(([k,v])=>`<div><dt>${esc(({scenario_base:'Return cost base',mature:'Return observation mature',eligible:'Delivery eligible',sales:'Positive / net sales',delivery_seconds:'Delivery duration'}[k] || k.replaceAll('_',' ')))}</dt><dd>${esc(['sales','contribution','exposure','credits','scenario_base'].includes(k)?money(v):['eligible','mature','late','returned'].includes(k)?(v?'Yes':'No'):k==='delivery_seconds'?fmt(v/86400,2)+' days':v)}</dd></div>`).join('')}</dl><button class="button secondary" id="close-detail">Close details</button></div>`;$('#close-detail').onclick=()=>$('#row-detail').replaceChildren();$('#row-detail').scrollIntoView({behavior:'smooth',block:'nearest'});});
+  $('#evidence-table').querySelectorAll('th').forEach(th=>{const k=th.querySelector('button').dataset.sort;th.setAttribute('aria-sort',tableState.sort===k?(tableState.desc?'descending':'ascending'):'none')});
+  document.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>{const r=tableRows.find(r=>String(r.id)===b.dataset.detail);$('#row-detail').innerHTML=`<div class="detail"><h3>${config.kind==='retail'?'Customer':'Order'} ${esc(r.id)}</h3><dl>${Object.entries(r).map(([k,v])=>`<div><dt>${esc(({scenario_base:'Return cost base',mature:'Return observation mature',eligible:'Delivery eligible',sales:'Positive / net sales',delivery_seconds:'Delivery duration'}[k] || k.replaceAll('_',' ')))}</dt><dd>${esc(['sales','contribution','exposure','credits','scenario_base'].includes(k)?money(v):['eligible','mature','late','returned'].includes(k)?(v?'Yes':'No'):k==='delivery_seconds'?fmt(v/86400,2)+' days':v)}</dd></div>`).join('')}</dl><button class="button secondary" id="close-detail">Close details</button></div>`;$('#close-detail').onclick=()=>{$('#row-detail').replaceChildren();b.focus()};$('#close-detail').focus({preventScroll:true});$('#row-detail').scrollIntoView({block:'nearest'});});
 }
 function bindTable() {
   if(!$('#table-search'))return;
@@ -118,10 +134,7 @@ function olist(rows) {
   return body;
 }
 function retail(rows) {
-  if(current==='overview') {
-    const sales=sum(rows,'sales'),credits=sum(rows,'credits'),net=sales-credits;
-    return kpis([['Net merchandise sales',compactMoney(net),'Positive sales less credit notes'],['Positive sales',compactMoney(sales),'Valid merchandise sales'],['Credit-note value',compactMoney(credits),'Credit events in the reporting window','risk'],['Credit-value ratio',pct(credits,sales),'Credit value / positive sales']])+`<div class="two-column">${panel('Net sales over time','Twelve complete months · GBP',lineChart(group(rows,'month').sort().map(([m,r])=>[m,sum(r,'sales')-sum(r,'credits')])))}${panel('Country contribution','Top countries by net sales · select a country',bars(group(rows,'region').map(([g,r])=>[g,sum(r,'sales')-sum(r,'credits')]),compactMoney,'region'))}</div>`+note('Read credit notes as events','Credits can relate to purchases before the reporting window. The credit-value ratio measures financial value; it is not a probability of a physical return.')+dataTable(group(rows,'month').sort().map(([month,r])=>({month,sales:sum(r,'sales'),credits:sum(r,'credits'),net:sum(r,'sales')-sum(r,'credits'),invoices:sum(r,'invoices')})),[{key:'month',title:'Month'},mc('sales','Positive sales'),mc('credits','Credit value'),mc('net','Net sales'),nc('invoices','Sale invoices')],'Monthly evidence','Country and month filters affect this view. Customer and cohort views use the global population.','month');
-  }
+  if(current==='overview') return retailOverview(rows);
   const customers=unpack(data.customers);
   if(current==='customers') {
     const segments=group(customers,'segment').map(([s,r])=>[s,r.length]);
@@ -138,13 +151,35 @@ function methodology() {
   return `<div class="reading">${panel('Where the numbers come from',config.source,`<p>${config.methodology}</p><h3>What you can do here</h3><p>Change filters, select a chart bar, sort and search tables, inspect records, and export the current results. Use the URL to share the current view and dashboard filters.</p><h3>Snapshot and scope</h3><p>${config.scope}</p><p>This browser edition uses a checked-in historical data snapshot. It does not connect to a production database or refresh live. The native report has additional pages and authoring features.</p><div class="resource-links"><a class="button" href="${config.download}" target="_blank" rel="noopener">Download ${config.native}</a><a class="button secondary" href="${config.repo}/tree/${config.branch}/sql" target="_blank" rel="noopener">Explore SQL</a><a class="button secondary" href="${config.repo}" target="_blank" rel="noopener">Project documentation</a></div><h3>Metric definitions</h3><dl class="definitions">${config.definitions.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`)}</div>`;
 }
 function renderContent() {
+  chartResize.disconnect();
+  concentration.dispose();
+  if (current === 'concentration') {
+    $('#content').innerHTML='<div id="product-concentration"><p role="status">Loading product totals…</p></div>';
+    concentration.mount();
+    return;
+  }
   tableRows=[];const rows=filtered();
   $('#scope').textContent=Object.values(selection).filter(Boolean).join(' · ') || config.period;
   if(['sales-rca','delivery-rca'].includes(current)) $('#scope').textContent=selection.region || config.period;
   if(current==='method') $('#scope').textContent='Metric definitions and source documentation';
+  if(current==='overview') $('#scope').textContent=selection.month ? monthLabel(selection.month) : config.period;
   $('#content').innerHTML=current==='method'?methodology():decisionView(current,rows) ?? (config.kind==='margin'?margin(rows):config.kind==='olist'?olist(rows):retail(rows));
   if(config.kind==='retail'&&['customers','cohorts','priorities','repeat-model'].includes(current))$('#scope').textContent='Global customer view · December 2010 – November 2011';
-  document.querySelectorAll('[data-bar]').forEach(b=>b.onclick=()=>{selection[b.dataset.key]=b.dataset.bar;tablePage=0;setFilters();renderContent();syncURL()});
+  document.querySelectorAll('[data-bar]').forEach(b=>b.onclick=()=>{
+    const key=b.dataset.key;
+    selection[key]=selection[key]===b.dataset.bar ? '' : b.dataset.bar;
+    tablePage=0;
+    setFilters();
+    renderContent();
+    syncURL();
+    $(`[data-filter="${key}"]`)?.focus({preventScroll:true});
+  });
+  document.querySelectorAll('.chart-wrap').forEach(chart=>chartResize.observe(chart));
+  document.querySelectorAll('.table-scroll').forEach(el=>{
+    el.tabIndex=0;
+    el.setAttribute('role','region');
+    el.setAttribute('aria-label',el.closest('.panel')?.querySelector('h2')?.textContent || 'Table data');
+  });
   bindTable();
   bindDecisionControls();
   $('#status').textContent=`${config.kind==='retail'&&!['overview','sales-rca'].includes(current)?'Global population':fmt(rows.length)+' '+config.rowLabel} · historical snapshot`;
@@ -156,10 +191,20 @@ async function start() {
   $('#brand-name').textContent=config.title;$('#brand-subtitle').textContent=config.tagline;$('#source-type').textContent=config.sourceLabel;
   $('#navigation').innerHTML=config.views.map(v=>`<button type="button" data-view="${v.id}">${icon(v.id)}<span>${v.title}</span></button>`).join('');
   $('#navigation').querySelectorAll('button').forEach(b=>b.onclick=()=>navigate(b.dataset.view));
-  $('#project-links').innerHTML=config.otherProjects.map(p=>`<a href="${p.url}">${esc(p.name)}${icon('overview')}</a>`).join('');
-  $('#source-link').href=config.repo;$('#native-link').href=config.download;$('#native-link').textContent=`Download ${config.native}`;
+  $('#project-links').innerHTML=config.otherProjects.map(p=>`<a href="${p.url}">${esc(p.name)}${icon('external')}</a>`).join('');
+  $('#source-link').href=config.repo;$('#native-link').href=config.download;$('#native-link span').textContent=`Download ${config.native}`;
   $('#reset').onclick=()=>{selection={};decisionState.reset(current);tableState={};tablePage=0;setFilters();renderContent();syncURL()};
-  $('#share-view').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#share-view').textContent='Link copied';setTimeout(()=>$('#share-view').textContent='Copy view link',1800)}catch{$('#share-view').textContent='Copy this page’s address';}};
+  let notice;
+  $('#share-view').onclick=async()=>{
+    clearTimeout(notice);
+    try {
+      await navigator.clipboard.writeText(location.href);
+      $('#copy-status').textContent='Link copied';
+    } catch {
+      $('#copy-status').textContent='Copy the address from your browser to share this view.';
+    }
+    notice=setTimeout(()=>$('#copy-status').textContent='',3200);
+  };
   const response=await fetch('data.json');if(!response.ok)throw Error('Dashboard data is unavailable.');data=await response.json();orders=unpack(data.orders);
   if (config.kind !== 'olist') {
     const extra = await fetch('analysis-data.json');
@@ -168,7 +213,11 @@ async function start() {
   }
   const params=new URLSearchParams(location.search);
   decisionState.read(params);
-  for(const key of ['month','year','region','category','channel'])if(params.get(key))selection[key]=params.get(key);
+  for (const key of ['month','region']) {
+    const value=params.get(key);
+    if(value && orders.some(r=>r[key]===value)) selection[key]=value;
+  }
+  setupAnalyst();
   navigate(params.get('view')||'overview',false);$('#loading').hidden=true;$('#app').hidden=false;
 }
 start().catch(error=>{$('#loading').innerHTML=`<h1>The dashboard could not load</h1><p>${esc(error.message)} Check your connection and reload this page.</p><button class="button" onclick="location.reload()">Reload dashboard</button>`;console.error(error)});

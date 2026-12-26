@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drug price review · Supplier quote simulator</title>
+  <meta name="description" content="Replay 2025 Medicaid benchmark alerts and compare three ways to prioritize supplier quotes.">
+  <link rel="stylesheet" href="report.css">
+  <script defer src="data.js"></script>
+  <script defer src="report.js"></script>
+<script defer src="../studio/shell.js" data-project="pharma"></script>
+</head>
+<body>
+<main class="quote-view" id="procurement">
+  <header class="intro">
+    <div>
+      <h1>Drug price review</h1>
+      <p>US Medicaid · 2025 · 6.92M source records</p>
+    </div>
+    <div class="tools">
+      <button id="method" class="btn">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></svg>
+        Method &amp; data
+      </button>
+      <button id="latest" class="btn primary">Dec 31 shortlist
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <noscript>Enable JavaScript to calculate this report from the bundled public price data.</noscript>
+  <div role="alert" id="error">Loading the embedded price records…</div>
+  <div id="report" hidden>
+    <section class="sim" id="sim" aria-labelledby="comparison-title">
+      <div class="sim-head">
+        <div>
+          <h2 id="comparison-title">Which alerts deserve a quote?</h2>
+          <p id="description"></p>
+        </div>
+        <div class="metric" role="group" aria-label="Comparison metric">
+          <button aria-pressed="true" data-metric="coverage">Cost coverage</button>
+          <button aria-pressed="false" data-metric="hit">Hit rate</button>
+        </div>
+      </div>
+      <div class="analysis">
+        <div class="chart-area">
+          <div id="curve" role="slider" tabindex="0" aria-label="Review slots per round" aria-valuemin="1" aria-valuemax="30" aria-valuenow="10" aria-describedby="graph-help">
+            <svg id="plot" aria-hidden="true"></svg>
+          </div>
+          <div class="control">
+            <div class="stepper">
+              <button id="decrease" aria-label="Decrease review limit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12"/></svg></button>
+              <label for="limit"><span class="sr">Review slots per round</span></label>
+              <input id="limit" type="number" min="1" max="30" value="10" inputmode="numeric">
+              <button id="increase" aria-label="Increase review limit"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12"/></svg></button>
+            </div>
+            <span id="slot-label">slots per round</span>
+            <span class="shortcut" id="graph-help">Drag the chart or use arrow keys</span>
+            <div class="presets" role="group" aria-label="Preset review limits">
+              <button data-limit="5">5</button><button data-limit="10">10</button><button data-limit="20">20</button>
+            </div>
+          </div>
+        </div>
+        <div class="results">
+          <div class="scope-line"><h3 id="scope"></h3><span id="checks"></span></div>
+          <div id="scores"></div>
+          <p id="verdict" aria-live="polite" aria-atomic="true"></p>
+        </div>
+      </div>
+    </section>
+    <section id="timeline" aria-labelledby="dates-title">
+      <div class="section-top">
+        <div>
+          <h2 id="dates-title">Alerts by review date</h2>
+          <p id="round-context"></p>
+        </div>
+        <button class="btn" id="all" aria-pressed="true">All 12 rounds</button>
+      </div>
+      <div class="months" id="dates" role="group" aria-label="Filter chart and selected alerts by review date"></div>
+    </section>
+    <section id="evidence" aria-labelledby="evidence-title" tabindex="-1">
+      <div class="section-top">
+        <div>
+          <h2 id="evidence-title">Ranked alerts</h2>
+          <p id="evidence-summary"></p>
+        </div>
+        <div class="mode" role="group" aria-label="Alert list">
+          <button data-mode="completed" aria-pressed="true">Scored rounds</button>
+          <button data-mode="open" aria-pressed="false">Dec 31 shortlist</button>
+        </div>
+      </div>
+      <div class="table-tools">
+        <label class="search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="search" type="search" placeholder="Find a product or NDC" aria-label="Search products or National Drug Codes">
+        </label>
+        <label>Rank by
+          <select id="policy" aria-label="Rank alerts by">
+            <option value="0">Cost impact</option>
+            <option value="1">Rx volume</option>
+            <option value="2">Price jump</option>
+          </select>
+        </label>
+        <label>Show
+          <select id="subset" aria-label="Show alerts">
+            <option value="selected">Selected only</option>
+            <option value="all">All alerts</option>
+          </select>
+        </label>
+        <button class="btn" id="export" title="Download filtered alerts as CSV">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v5h18v-5"/></svg>
+          Export CSV
+        </button>
+      </div>
+      <table id="alerts">
+        <caption class="sr">Product evidence ordered by review date and then rank. Open a product for the price calculation.</caption>
+        <thead><tr><th>Rank</th><th>Product</th><th>Review</th><th>Rise</th><th>Cost impact</th><th>Follow-up</th><th><span class="sr">Details</span></th></tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+      <div class="paging">
+        <span id="count" role="status"></span>
+        <button id="previous" class="btn">Previous</button><button id="next" class="btn">Next</button>
+      </div>
+    </section>
+    <footer>
+      <p>CMS NADAC 2025 and revised SDUD 2024. Each round models 10,000 fills at 30 units per fill. Actual supplier savings are unknown.</p>
+      <a href="#procurement">Back to report</a>
+    </footer>
+  </div>
+</main>
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="dialog-head">
+    <h2 id="detail-title"></h2>
+    <form method="dialog"><button class="btn" aria-label="Close details" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></form>
+  </div>
+  <div id="detail-content"></div>
+</dialog>
+</body>
+</html>

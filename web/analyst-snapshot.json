@@ -1,0 +1,245 @@
+{
+  "period": "Dec 2010 – Nov 2011 · All markets",
+  "examples": [
+    {
+      "question": "Give me an executive summary",
+      "engine": "Saved example",
+      "period": "Dec 2010 – Nov 2011 · All markets",
+      "goal": "brief",
+      "summary": "Net sales reached £9,350,947.21. The top 100 SKUs generated 31.55% of net sales. 45.05% of eligible shoppers returned within 90 days. 108 high-value customers qualified for a win-back test.",
+      "findings": [
+        {
+          "id": "total",
+          "title": "Net merchandise sales",
+          "answer": "Net sales were £9,350,947.21 after £304,597.42 in credits.",
+          "sql": "SELECT SUM(sales) AS sales, SUM(credits) AS credits, SUM(net) AS net FROM months",
+          "params": {},
+          "rows": [
+            {
+              "sales": 965554463,
+              "credits": 30459742,
+              "net": 935094721
+            }
+          ],
+          "note": "Sales less credit notes issued in the period, including purchases without customer IDs. Before costs. Monetary columns are in pence."
+        },
+        {
+          "id": "products",
+          "title": "Product concentration",
+          "answer": "The top 100 SKUs accounted for 31.55% of net sales (£2,950,583.74 of £9,350,947.21).",
+          "sql": "SELECT SUM(net) AS leading, (SELECT SUM(net) FROM products) AS total FROM (SELECT net FROM products ORDER BY net DESC, sku LIMIT :n) AS leaders",
+          "params": {
+            "n": 100
+          },
+          "rows": [
+            {
+              "leading": 295058374,
+              "total": 935094721
+            }
+          ],
+          "note": "Ranked by sales less credits, breaking ties by stock code. Monetary columns are in pence."
+        },
+        {
+          "id": "repeat",
+          "title": "Repeat purchases",
+          "answer": "1,496 of 3,321 eligible customers (45.05%) bought again within 90 days.",
+          "sql": "SELECT SUM(repeat_customers) AS repeat_count, SUM(eligible_customers) AS eligible FROM repeat_cohorts",
+          "params": {},
+          "rows": [
+            {
+              "repeat_count": 1496,
+              "eligible": 3321
+            }
+          ],
+          "note": "Only customers with 90 days of follow-up qualify. A same-day invoice is not a repeat."
+        },
+        {
+          "id": "inactive",
+          "title": "Reactivation candidates",
+          "answer": "108 high-value customers had no purchase for at least 90 days. Their prior purchases totaled £442,570.72.",
+          "sql": "SELECT customers, sales FROM segments WHERE segment = 'High value inactive'",
+          "params": {},
+          "rows": [
+            {
+              "customers": 108,
+              "sales": 44257072
+            }
+          ],
+          "note": "Top spending quartile as of 1 December 2011. Prior spend is historical, not predicted revenue. Monetary columns are in pence."
+        },
+        {
+          "id": "peak",
+          "title": "Peak sales month",
+          "answer": "Net sales peaked in 2011-11 at £1,432,731.70.",
+          "sql": "SELECT month, net FROM months ORDER BY net DESC, month LIMIT 1",
+          "params": {},
+          "rows": [
+            {
+              "month": "2011-11",
+              "net": 143273170
+            }
+          ],
+          "note": "Only complete months are included. December 2011 is incomplete. Monetary columns are in pence."
+        }
+      ],
+      "followups": [
+        "Where should we focus customer retention efforts?",
+        "Show monthly sales trends",
+        "Compare repeat purchase rates by cohort"
+      ]
+    },
+    {
+      "question": "How concentrated are sales among the top 50 SKUs?",
+      "engine": "Saved example",
+      "period": "Dec 2010 – Nov 2011 · All markets",
+      "goal": "products",
+      "summary": "The top 50 SKUs accounted for 20.53% of net sales (£1,919,880.11 of £9,350,947.21).",
+      "findings": [
+        {
+          "id": "products",
+          "title": "Product concentration",
+          "answer": "The top 50 SKUs accounted for 20.53% of net sales (£1,919,880.11 of £9,350,947.21).",
+          "sql": "SELECT SUM(net) AS leading, (SELECT SUM(net) FROM products) AS total FROM (SELECT net FROM products ORDER BY net DESC, sku LIMIT :n) AS leaders",
+          "params": {
+            "n": 50
+          },
+          "rows": [
+            {
+              "leading": 191988011,
+              "total": 935094721
+            }
+          ],
+          "note": "Ranked by sales less credits, breaking ties by stock code. Monetary columns are in pence."
+        },
+        {
+          "id": "total",
+          "title": "Net merchandise sales",
+          "answer": "Net sales were £9,350,947.21 after £304,597.42 in credits.",
+          "sql": "SELECT SUM(sales) AS sales, SUM(credits) AS credits, SUM(net) AS net FROM months",
+          "params": {},
+          "rows": [
+            {
+              "sales": 965554463,
+              "credits": 30459742,
+              "net": 935094721
+            }
+          ],
+          "note": "Sales less credit notes issued in the period, including purchases without customer IDs. Before costs. Monetary columns are in pence."
+        }
+      ],
+      "followups": [
+        "Show monthly sales trends",
+        "What was the 90-day repeat purchase rate?"
+      ]
+    },
+    {
+      "question": "How many high value customers are inactive?",
+      "engine": "Saved example",
+      "period": "Dec 2010 – Nov 2011 · All markets",
+      "goal": "inactive",
+      "summary": "108 high-value customers had no purchase for at least 90 days. Their prior purchases totaled £442,570.72.",
+      "findings": [
+        {
+          "id": "inactive",
+          "title": "Reactivation candidates",
+          "answer": "108 high-value customers had no purchase for at least 90 days. Their prior purchases totaled £442,570.72.",
+          "sql": "SELECT customers, sales FROM segments WHERE segment = 'High value inactive'",
+          "params": {},
+          "rows": [
+            {
+              "customers": 108,
+              "sales": 44257072
+            }
+          ],
+          "note": "Top spending quartile as of 1 December 2011. Prior spend is historical, not predicted revenue. Monetary columns are in pence."
+        }
+      ],
+      "followups": [
+        "Where should we focus customer retention efforts?",
+        "Show the RFM segments"
+      ]
+    },
+    {
+      "question": "What was the 90-day repeat purchase rate?",
+      "engine": "Saved example",
+      "period": "Dec 2010 – Nov 2011 · All markets",
+      "goal": "repeat",
+      "summary": "1,496 of 3,321 eligible customers (45.05%) bought again within 90 days.",
+      "findings": [
+        {
+          "id": "repeat",
+          "title": "Repeat purchases",
+          "answer": "1,496 of 3,321 eligible customers (45.05%) bought again within 90 days.",
+          "sql": "SELECT SUM(repeat_customers) AS repeat_count, SUM(eligible_customers) AS eligible FROM repeat_cohorts",
+          "params": {},
+          "rows": [
+            {
+              "repeat_count": 1496,
+              "eligible": 3321
+            }
+          ],
+          "note": "Only customers with 90 days of follow-up qualify. A same-day invoice is not a repeat."
+        }
+      ],
+      "followups": [
+        "Compare repeat purchase rates by cohort",
+        "Where should we focus customer retention efforts?"
+      ]
+    },
+    {
+      "question": "Which month had the highest net sales?",
+      "engine": "Saved example",
+      "period": "Dec 2010 – Nov 2011 · All markets",
+      "goal": "peak",
+      "summary": "Net sales peaked in 2011-11 at £1,432,731.70.",
+      "findings": [
+        {
+          "id": "peak",
+          "title": "Peak sales month",
+          "answer": "Net sales peaked in 2011-11 at £1,432,731.70.",
+          "sql": "SELECT month, net FROM months ORDER BY net DESC, month LIMIT 1",
+          "params": {},
+          "rows": [
+            {
+              "month": "2011-11",
+              "net": 143273170
+            }
+          ],
+          "note": "Only complete months are included. December 2011 is incomplete. Monetary columns are in pence."
+        }
+      ],
+      "followups": [
+        "Show monthly sales trends",
+        "How concentrated are sales among the top 50 SKUs?"
+      ]
+    },
+    {
+      "question": "What were total net sales after credits?",
+      "engine": "Saved example",
+      "period": "Dec 2010 – Nov 2011 · All markets",
+      "goal": "total",
+      "summary": "Net sales were £9,350,947.21 after £304,597.42 in credits.",
+      "findings": [
+        {
+          "id": "total",
+          "title": "Net merchandise sales",
+          "answer": "Net sales were £9,350,947.21 after £304,597.42 in credits.",
+          "sql": "SELECT SUM(sales) AS sales, SUM(credits) AS credits, SUM(net) AS net FROM months",
+          "params": {},
+          "rows": [
+            {
+              "sales": 965554463,
+              "credits": 30459742,
+              "net": 935094721
+            }
+          ],
+          "note": "Sales less credit notes issued in the period, including purchases without customer IDs. Before costs. Monetary columns are in pence."
+        }
+      ],
+      "followups": [
+        "Show monthly sales trends",
+        "How concentrated are sales among the top 50 SKUs?"
+      ]
+    }
+  ]
+}
